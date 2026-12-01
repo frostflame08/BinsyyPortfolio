@@ -70,7 +70,6 @@
     .module-card[data-module="files"] { --card-start: #281438; --card-end: #481A46; --card-accent: #D06BFF; }
     .module-card[data-module="transcription"] { --card-start: #281346; --card-end: #481F5A; --card-accent: #D469FF; }
     .module-card[data-module="dtr"] { --card-start: #432519; --card-end: #3B2038; --card-accent: #F2A64F; }
-    .module-card[data-module="portfolio"] { --card-start: #30163F; --card-end: #501A45; --card-accent: #D96DFF; }
     .module-icon { display: grid; width: 3.8rem; height: 3.8rem; place-items: center; border: 1px solid color-mix(in srgb, var(--card-accent), transparent 35%); border-radius: 50%; background: color-mix(in srgb, var(--card-accent), transparent 87%); color: #F8F5FF; font-size: 1.15rem; font-weight: 700; }
     .module-card h3 { margin: 0 0 0.3rem; color: #F8F5FF; font-size: 0.82rem; font-weight: 700; }
     .module-card p { margin: 0; color: #C6C4D3; font-size: 0.67rem; line-height: 1.45; }
@@ -132,9 +131,8 @@
         <button class="nav-item" type="button" data-screen="renamer" data-title="Folder Rename" data-description="Bulk rename files and folders using Excel data." aria-current="false"><span class="nav-icon" aria-hidden="true">▣</span><span>Folder Rename</span></button>
         <button class="nav-item" type="button" data-screen="extractor" data-title="PDF to Excel" data-description="Extract document data from PDF to Excel." aria-current="false"><span class="nav-icon" aria-hidden="true">▤</span><span>PDF to Excel</span></button>
         <button class="nav-item" type="button" data-screen="files" data-title="My Files" data-description="Manage and organize your file library." aria-current="false"><span class="nav-icon" aria-hidden="true">▱</span><span>My Files</span></button>
-        <button class="nav-item" type="button" data-screen="transcription" data-title="Video Transcription" data-description="Transcribe videos and audio in English or Filipino." aria-current="false"><span class="nav-icon" aria-hidden="true">▶</span><span>Video Transcription</span></button>
+        <button class="nav-item" type="button" data-screen="transcription" data-title="Video Transcription" data-description="Transcribe video and audio files." aria-current="false"><span class="nav-icon" aria-hidden="true">▶</span><span>Video Transcription</span></button>
         <button class="nav-item" type="button" data-screen="dtr" data-title="Biometric DTR" data-description="Process biometric records and generate DTR (CS Form 48)." aria-current="false"><span class="nav-icon" aria-hidden="true">◉</span><span>Biometric DTR</span></button>
-        <button class="nav-item" type="button" data-screen="portfolio" data-title="My Portfolio" data-description="Manage your portfolio and project files." aria-current="false"><span class="nav-icon" aria-hidden="true">♙</span><span>My Portfolio</span></button>
       </nav>
       <div class="sidebar-footer">
         <button type="button" disabled>⚙ &nbsp; Settings</button>
@@ -164,12 +162,11 @@
         <div class="hero-panel" aria-label="Worksystem banner">BINSYY WORKSYSTEM</div>
         <div class="section-heading"><h2 id="overview-title">Worksystem Modules</h2><span>SELECT A MODULE</span></div>
         <div class="module-grid">
-          <article class="module-card" data-module="folder"><span class="module-icon">▣</span><div><h3>Folder Rename</h3><p>Bulk rename files and folders using Excel data.</p><button class="open-module" type="button" data-open-screen="renamer">Buksan ang Folder Rename →</button></div></article>
-          <article class="module-card" data-module="excel"><span class="module-icon">▤</span><div><h3>PDF to Excel</h3><p>Extract document data from PDF to Excel.</p><button class="open-module" type="button" data-open-screen="extractor">Buksan ang PDF to Excel →</button></div></article>
-          <article class="module-card" data-module="files"><span class="module-icon">▱</span><div><h3>My Files</h3><p>Manage and organize your file library.</p><button class="open-module" type="button" data-open-screen="files">Buksan ang My Files →</button></div></article>
-          <article class="module-card" data-module="transcription"><span class="module-icon">▶</span><div><h3>Video Transcription</h3><p>Transcribe videos and audio (English / Filipino).</p><button class="open-module" type="button" data-open-screen="transcription">Buksan ang Video Transcription →</button></div></article>
-          <article class="module-card" data-module="dtr"><span class="module-icon">◉</span><div><h3>Biometric DTR</h3><p>Process biometric records and generate DTR.</p><button class="open-module" type="button" data-open-screen="dtr">Buksan ang DTR Generator →</button></div></article>
-          <article class="module-card" data-module="portfolio"><span class="module-icon">♙</span><div><h3>My Portfolio</h3><p>Manage your portfolio and project files.</p><button class="open-module" type="button" data-open-screen="portfolio">Buksan ang My Portfolio →</button></div></article>
+          <article class="module-card" data-module="folder"><span class="module-icon">▣</span><div><h3>Folder Rename</h3><p>Bulk rename files and folders using Excel data.</p><button class="open-module" type="button" data-open-screen="renamer">Open Folder Rename →</button></div></article>
+          <article class="module-card" data-module="excel"><span class="module-icon">▤</span><div><h3>PDF to Excel</h3><p>Extract document data from PDF to Excel.</p><button class="open-module" type="button" data-open-screen="extractor">Open PDF to Excel →</button></div></article>
+          <article class="module-card" data-module="files"><span class="module-icon">▱</span><div><h3>My Files</h3><p>Manage and organize your file library.</p><button class="open-module" type="button" data-open-screen="files">Open My Files →</button></div></article>
+          <article class="module-card" data-module="transcription"><span class="module-icon">▶</span><div><h3>Video Transcription</h3><p>Transcribe video and audio files.</p><button class="open-module" type="button" data-open-screen="transcription">Open Video Transcription →</button></div></article>
+          <article class="module-card" data-module="dtr"><span class="module-icon">◉</span><div><h3>Biometric DTR</h3><p>Process biometric records and generate DTR.</p><button class="open-module" type="button" data-open-screen="dtr">Open DTR Generator →</button></div></article>
         </div>
       </section>
 
@@ -201,11 +198,6 @@
         <div class="module-toolbar"><div><h2 id="transcription-title">Video Transcription</h2><span class="toolbar-meta">Sample clip · 00:18</span></div><div class="header-actions"><button class="demo-button" type="button" data-open-screen="dashboard">← Back to Dashboard</button><button class="demo-button" type="button" data-show-transcript>Generate sample transcript</button></div></div>
         <div class="activity-panel"><div class="activity-row"><span>sample_meeting_clip.mp4</span><span class="sample-tag">DEMO MEDIA</span></div><div class="activity-row"><span>Language detection</span><span>English · sample</span></div></div>
         <div class="transcript-box" id="sample-transcript" hidden>“Welcome to the sample workflow. This demonstration shows how a recording can be transcribed and reviewed before the final text is used.”</div>
-      </section>
-
-      <section class="screen module-panel" data-panel="portfolio" aria-labelledby="portfolio-title" hidden>
-        <div class="module-toolbar"><div><h2 id="portfolio-title">My Portfolio</h2><span class="toolbar-meta">Desktop feature · sample-only demo</span></div><button class="demo-button" type="button" data-open-screen="dashboard">← Back to Dashboard</button></div>
-        <div class="module-foot"><p>This section represents the desktop app's Portfolio shortcut. It does not open or modify files in this browser demo.</p></div>
       </section>
 
       <p class="footer-note">Browser demo only. It does not open the Windows application, access local files, or save/export real data.</p>
@@ -264,7 +256,7 @@
           window.history.back();
           return;
         }
-        showDemoNotice("Walang previous page. Gamitin ang Back button ng browser.");
+        showDemoNotice("No previous page is available. Use your browser's Back button.");
       });
       document.querySelector("[data-notifications]").addEventListener("click", () => {
         showDemoNotice("No new notifications.");
