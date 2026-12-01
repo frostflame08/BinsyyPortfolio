@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" fill="none">
+  <defs>
+    <linearGradient id="wave-stroke" x1="120" y1="0" x2="1420" y2="900" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#D7E1D2" stop-opacity=".015"/>
+      <stop offset=".48" stop-color="#D7E1D2" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#B9E58B" stop-opacity=".08"/>
+    </linearGradient>
+    <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.1" fill="#C5D89F" fill-opacity=".62"/>
+    </pattern>
+    <clipPath id="lower-wave">
+      <path d="M-120 805C90 642 302 552 494 648c200 100 253 293 503 293 198 0 342-160 477-314 116-132 211-190 308-182v680H-120V805Z"/>
+    </clipPath>
+  </defs>
+  <g stroke="url(#wave-stroke)" stroke-width="1">
+    <path d="M-120 276C98 142 246 88 412 117c180 31 200 174 385 179 226 7 315-223 547-228 120-3 205 38 376 122"/>
+    <path d="M-140 311C89 166 248 116 407 146c183 34 203 174 391 184 231 13 324-212 556-218 125-3 214 41 374 119"/>
+    <path d="M-150 347C80 203 234 151 397 179c188 33 211 183 398 194 238 14 330-198 572-205 134-4 224 39 378 114"/>
+    <path d="M-170 389C68 242 228 191 384 219c194 34 219 190 410 203 240 17 337-184 579-192 142-5 236 35 382 110"/>
+    <path d="M-160 703C48 563 263 501 442 590c203 101 271 297 531 308 202 8 350-116 497-257 121-116 213-162 323-159"/>
+    <path d="M-166 741C48 600 270 544 447 629c205 98 277 291 536 302 207 8 356-109 504-247 122-114 211-153 315-151"/>
+    <path d="M-160 779C58 638 278 582 455 666c207 98 283 285 541 294 211 8 364-103 511-236 117-106 212-146 305-145"/>
+    <path d="M-138 818C75 677 291 623 471 703c210 94 288 275 545 285 217 8 369-94 516-222 118-103 212-137 293-138"/>
+  </g>
+  <rect width="1600" height="1000" fill="url(#dots)" clip-path="url(#lower-wave)" opacity=".5"/>
+  <path d="M-120 805C90 642 302 552 494 648c200 100 253 293 503 293 198 0 342-160 477-314 116-132 211-190 308-182" stroke="#C1D993" stroke-opacity=".16" stroke-width="1.5"/>
+</svg>

@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#151719">
+  <meta name="description" content="Interactive browser demo of the BINSYY Worksystem using sample data only.">
+  <title>BINSYY Worksystem · Browser Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #151719;
+      --surface: rgba(24, 28, 29, 0.94);
+      --surface-raised: rgba(31, 37, 37, 0.94);
+      --paper: #f0f0e9;
+      --muted: #b0b6b0;
+      --faint: #818a83;
+      --sage: #b9e58b;
+      --rule: rgba(235, 239, 230, 0.14);
+      --rule-strong: rgba(235, 239, 230, 0.26);
+      font-family: "Inter", "Segoe UI", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { min-width: 320px; min-height: 100vh; margin: 0; overflow-x: hidden; background: #151719; color: var(--paper); line-height: 1.55; }
+    button, a { font: inherit; }
+    a { color: inherit; }
+    button:focus-visible, a:focus-visible { outline: 2px solid var(--sage); outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    .ambient { position: fixed; z-index: -1; inset: 0; background: linear-gradient(135deg, rgba(20, 28, 37, 0.96), rgba(21, 25, 26, 0.82)), url("assets/ambient-waves.svg") center / cover; }
+
+    .topbar { display: flex; min-height: 70px; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.8rem clamp(1rem, 3vw, 2.5rem); border-bottom: 1px solid var(--rule); background: rgba(15, 18, 19, 0.78); }
+    .brand { display: inline-flex; align-items: center; gap: 0.65rem; color: var(--paper); text-decoration: none; }
+    .brand-mark { display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid var(--sage); color: var(--sage); font-family: "Space Grotesk", sans-serif; font-size: 1.2rem; font-weight: 700; }
+    .brand-name { font-family: "Space Grotesk", sans-serif; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.08em; }
+    .brand-name small { display: block; margin-top: 0.08rem; color: var(--faint); font-family: "Inter", sans-serif; font-size: 0.56rem; letter-spacing: 0.16em; }
+    .topbar-right { display: flex; align-items: center; gap: 1rem; }
+    .demo-badge { display: inline-flex; align-items: center; gap: 0.45rem; color: var(--sage); font-size: 0.62rem; font-weight: 700; letter-spacing: 0.1em; }
+    .demo-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--sage); box-shadow: 0 0 12px rgba(185, 229, 139, 0.6); }
+    .back-link { padding: 0.55rem 0.75rem; border: 1px solid var(--rule-strong); background: transparent; color: var(--muted); cursor: pointer; font-size: 0.72rem; transition: border-color 150ms ease, color 150ms ease; }
+    .back-link:hover { border-color: var(--sage); color: var(--sage); }
+
+    .app-layout { display: grid; width: min(1440px, 100%); min-height: calc(100vh - 70px); grid-template-columns: 220px minmax(0, 1fr); margin: 0 auto; }
+    .sidebar { display: flex; flex-direction: column; padding: 1.35rem 0.9rem; border-right: 1px solid var(--rule); background: rgba(17, 20, 21, 0.64); }
+    .sidebar-heading { padding: 0.25rem 0.65rem 0.75rem; color: var(--faint); font-size: 0.59rem; font-weight: 700; letter-spacing: 0.13em; }
+    .nav-list { display: grid; gap: 0.25rem; }
+    .nav-item { display: grid; width: 100%; grid-template-columns: 1.65rem 1fr; align-items: center; gap: 0.5rem; padding: 0.7rem 0.65rem; border: 1px solid transparent; background: transparent; color: var(--muted); cursor: pointer; font-size: 0.74rem; text-align: left; transition: background 150ms ease, border-color 150ms ease, color 150ms ease; }
+    .nav-item:hover { border-color: var(--rule); color: var(--paper); }
+    .nav-item[aria-current="page"] { border-color: rgba(185, 229, 139, 0.45); background: rgba(185, 229, 139, 0.08); color: var(--sage); }
+    .nav-number { font-size: 0.63rem; font-weight: 700; }
+    .sidebar-note { margin-top: auto; padding: 1rem 0.65rem 0.25rem; border-top: 1px solid var(--rule); color: var(--faint); font-size: 0.61rem; line-height: 1.65; }
+
+    main { min-width: 0; padding: clamp(1.25rem, 3vw, 2.6rem); }
+    .page-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1.6rem; }
+    .eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem; color: var(--sage); font-size: 0.62rem; font-weight: 700; letter-spacing: 0.13em; }
+    .privacy-chip { padding: 0.25rem 0.45rem; border: 1px solid var(--rule-strong); color: var(--faint); font-size: 0.55rem; letter-spacing: 0.08em; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin: 0.55rem 0 0.35rem; font-family: "Space Grotesk", sans-serif; font-size: clamp(1.7rem, 3vw, 2.45rem); font-weight: 500; letter-spacing: -0.05em; line-height: 1.15; }
+    .page-description { max-width: 650px; margin: 0; color: var(--muted); font-size: 0.84rem; }
+    .build-label { padding: 0.4rem 0.6rem; border-left: 1px solid var(--sage); color: var(--faint); font-size: 0.58rem; letter-spacing: 0.1em; white-space: nowrap; }
+
+    .hero-panel { position: relative; display: grid; min-height: 175px; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1rem; overflow: hidden; padding: clamp(1.1rem, 2.6vw, 2rem); border: 1px solid var(--rule-strong); background: linear-gradient(115deg, rgba(29, 36, 33, 0.96), rgba(24, 31, 35, 0.9)); }
+    .hero-panel::after { position: absolute; right: 3%; bottom: -65px; width: 200px; height: 200px; border: 1px solid rgba(185, 229, 139, 0.18); border-radius: 50%; content: ""; }
+    .hero-kicker { margin-bottom: 0.45rem; color: var(--sage); font-size: 0.61rem; font-weight: 700; letter-spacing: 0.11em; }
+    .hero-panel h2 { margin-bottom: 0.35rem; font-family: "Space Grotesk", sans-serif; font-size: clamp(1.15rem, 2vw, 1.65rem); font-weight: 500; }
+    .hero-panel p { max-width: 600px; margin-bottom: 0; color: var(--muted); font-size: 0.78rem; }
+    .hero-stat { z-index: 1; min-width: 110px; padding: 0.8rem; border: 1px solid var(--rule); text-align: center; }
+    .hero-stat strong { display: block; color: var(--sage); font-family: "Space Grotesk", sans-serif; font-size: 1.55rem; font-weight: 500; }
+    .hero-stat span { color: var(--faint); font-size: 0.55rem; letter-spacing: 0.1em; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin: 1.7rem 0 0.8rem; }
+    .section-heading h2 { margin: 0; font-family: "Space Grotesk", sans-serif; font-size: 1.05rem; font-weight: 500; }
+    .section-heading span { color: var(--faint); font-size: 0.6rem; letter-spacing: 0.09em; }
+    .module-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+    .module-card { display: grid; grid-template-columns: 2.3rem minmax(0, 1fr) auto; align-items: center; gap: 0.85rem; min-height: 105px; padding: 1rem; border: 1px solid var(--rule); background: var(--surface); }
+    .module-icon { display: grid; width: 2.2rem; height: 2.2rem; place-items: center; border: 1px solid rgba(185, 229, 139, 0.35); color: var(--sage); font-size: 0.68rem; font-weight: 700; }
+    .module-card h3 { margin: 0 0 0.2rem; font-size: 0.81rem; font-weight: 600; }
+    .module-card p { margin: 0; color: var(--faint); font-size: 0.66rem; }
+    .open-module { padding: 0.48rem 0.58rem; border: 1px solid var(--rule-strong); background: transparent; color: var(--sage); cursor: pointer; font-size: 0.62rem; white-space: nowrap; }
+    .open-module:hover { border-color: var(--sage); background: rgba(185, 229, 139, 0.08); }
+    .activity-panel { margin-top: 0.9rem; padding: 1rem; border: 1px solid var(--rule); background: rgba(20, 23, 24, 0.78); }
+    .activity-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; color: var(--muted); font-size: 0.68rem; }
+    .activity-row + .activity-row { margin-top: 0.65rem; padding-top: 0.65rem; border-top: 1px solid var(--rule); }
+    .sample-tag { color: var(--sage); font-size: 0.58rem; font-weight: 700; letter-spacing: 0.08em; }
+
+    .module-panel { padding: clamp(1rem, 2.5vw, 1.6rem); border: 1px solid var(--rule-strong); background: var(--surface); }
+    .module-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding-bottom: 1rem; border-bottom: 1px solid var(--rule); }
+    .module-toolbar h2 { margin: 0; font-family: "Space Grotesk", sans-serif; font-size: 1.15rem; font-weight: 500; }
+    .toolbar-meta { color: var(--faint); font-size: 0.65rem; }
+    .demo-button { display: inline-flex; min-height: 38px; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.55rem 0.8rem; border: 1px solid var(--sage); background: rgba(185, 229, 139, 0.12); color: var(--sage); cursor: pointer; font-size: 0.67rem; font-weight: 700; transition: background 150ms ease, color 150ms ease; }
+    .demo-button:hover { background: var(--sage); color: var(--ink); }
+    .table-wrap { overflow-x: auto; margin-top: 1rem; border: 1px solid var(--rule); }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: 0.72rem 0.8rem; border-bottom: 1px solid var(--rule); font-size: 0.68rem; white-space: nowrap; }
+    th { background: rgba(255, 255, 255, 0.025); color: var(--faint); font-size: 0.58rem; font-weight: 600; letter-spacing: 0.08em; }
+    td { color: var(--muted); }
+    tbody tr:last-child td { border-bottom: 0; }
+    .status-pill { display: inline-flex; padding: 0.2rem 0.42rem; border: 1px solid rgba(185, 229, 139, 0.28); color: var(--sage); font-size: 0.56rem; }
+    .module-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem; margin-top: 1rem; }
+    .module-foot p { margin: 0; color: var(--faint); font-size: 0.64rem; }
+    .transcript-box { margin-top: 1rem; padding: 1rem; border-left: 2px solid var(--sage); background: rgba(185, 229, 139, 0.055); color: var(--muted); font-size: 0.75rem; line-height: 1.75; }
+    .toast { position: fixed; right: 1.2rem; bottom: 1.2rem; z-index: 5; max-width: min(420px, calc(100vw - 2.4rem)); padding: 0.8rem 1rem; border: 1px solid var(--sage); background: #1b201d; box-shadow: 0 12px 35px rgba(0, 0, 0, 0.38); color: var(--paper); font-size: 0.72rem; }
+    .footer-note { margin-top: 1.5rem; color: var(--faint); font-size: 0.61rem; text-align: center; }
+
+    @media (max-width: 820px) {
+      .app-layout { grid-template-columns: 1fr; }
+      .sidebar { padding: 0.65rem; border-right: 0; border-bottom: 1px solid var(--rule); }
+      .sidebar-heading, .sidebar-note { display: none; }
+      .nav-list { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .nav-item { display: flex; flex-direction: column; gap: 0.15rem; justify-content: center; min-height: 54px; padding: 0.35rem; text-align: center; }
+      main { padding: 1.25rem; }
+    }
+    @media (max-width: 560px) {
+      .topbar { align-items: flex-start; }
+      .topbar-right { align-items: flex-end; flex-direction: column; gap: 0.4rem; }
+      .demo-badge { font-size: 0.52rem; }
+      .back-link { padding: 0.35rem 0.5rem; font-size: 0.61rem; }
+      .page-heading { flex-direction: column; }
+      .build-label { align-self: flex-start; }
+      .module-grid { grid-template-columns: 1fr; }
+      .module-card { grid-template-columns: 2.3rem minmax(0, 1fr); }
+      .module-card .open-module { grid-column: 2; justify-self: start; }
+      .hero-panel { grid-template-columns: 1fr; }
+      .hero-stat { justify-self: start; }
+      .nav-item { font-size: 0.57rem; }
+      .nav-number { font-size: 0.55rem; }
+      main { padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="#main" aria-label="BINSYY Worksystem overview">
+      <span class="brand-mark" aria-hidden="true">B</span>
+      <span class="brand-name">BINSYY<small>WORKSYSTEM</small></span>
+    </a>
+    <div class="topbar-right">
+      <span class="demo-badge"><span class="demo-dot" aria-hidden="true"></span>INTERACTIVE BROWSER DEMO</span>
+      <button class="back-link" type="button" data-open-screen="dashboard">Overview</button>
+    </div>
+  </header>
+
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-heading">WORKSPACE MODULES</div>
+      <nav class="nav-list" aria-label="Worksystem modules">
+        <button class="nav-item" type="button" data-screen="dashboard" data-title="BINSYY Worksystem" data-description="A browser walkthrough of the desktop toolkit. Choose a module to explore its sample workflow." aria-current="page"><span class="nav-number">00</span><span>Overview</span></button>
+        <button class="nav-item" type="button" data-screen="renamer" data-title="PDF auto-renamer" data-description="Review extracted details and candidate matches before any filename changes." aria-current="false"><span class="nav-number">01</span><span>PDF auto-renamer</span></button>
+        <button class="nav-item" type="button" data-screen="extractor" data-title="PDF to spreadsheet" data-description="See how extracted fields are checked before a workbook is prepared." aria-current="false"><span class="nav-number">02</span><span>PDF to spreadsheet</span></button>
+        <button class="nav-item" type="button" data-screen="dtr" data-title="Biometric DTR" data-description="Explore a sample attendance review and report workflow." aria-current="false"><span class="nav-number">03</span><span>Biometric DTR</span></button>
+        <button class="nav-item" type="button" data-screen="transcription" data-title="Video transcription" data-description="Preview the steps from a sample recording to a reviewed transcript." aria-current="false"><span class="nav-number">04</span><span>Video transcription</span></button>
+      </nav>
+      <div class="sidebar-note">WINDOWS DESKTOP TOOLKIT<br>Sample data only · no files are read or changed</div>
+    </aside>
+
+    <main id="main">
+      <header class="page-heading">
+        <div>
+          <div class="eyebrow"><span>WORKSPACE / DEMO</span><span class="privacy-chip">SAMPLE DATA · NO FILE PROCESSING</span></div>
+          <h1 id="page-title">BINSYY Worksystem</h1>
+          <p class="page-description" id="page-description">A browser walkthrough of the desktop toolkit. Choose a module to explore its sample workflow.</p>
+        </div>
+        <div class="build-label">BROWSER DEMO<br>LOCAL-FIRST SYSTEM</div>
+      </header>
+
+      <section class="screen" data-panel="dashboard" aria-labelledby="overview-title">
+        <div class="hero-panel">
+          <div>
+            <p class="hero-kicker">SYSTEM OVERVIEW · 04 MODULES</p>
+            <h2 id="overview-title">Match first. Review every step.</h2>
+            <p>Document tools, attendance reporting, and transcription workflows in one desktop workspace. This online page is a safe, sample-only demonstration.</p>
+          </div>
+          <div class="hero-stat"><strong>04</strong><span>WORKFLOWS</span></div>
+        </div>
+        <div class="section-heading"><h2>Explore modules</h2><span>SELECT A WORKFLOW</span></div>
+        <div class="module-grid">
+          <article class="module-card"><span class="module-icon">01</span><div><h3>PDF auto-renamer</h3><p>Match and review candidate filenames.</p></div><button class="open-module" type="button" data-open-screen="renamer">Open module ↗</button></article>
+          <article class="module-card"><span class="module-icon">02</span><div><h3>PDF to spreadsheet</h3><p>Extract, check, and prepare workbook rows.</p></div><button class="open-module" type="button" data-open-screen="extractor">Open module ↗</button></article>
+          <article class="module-card"><span class="module-icon">03</span><div><h3>Biometric DTR</h3><p>Review sample attendance before reporting.</p></div><button class="open-module" type="button" data-open-screen="dtr">Open module ↗</button></article>
+          <article class="module-card"><span class="module-icon">04</span><div><h3>Video transcription</h3><p>Preview a sample transcript review flow.</p></div><button class="open-module" type="button" data-open-screen="transcription">Open module ↗</button></article>
+        </div>
+        <div class="section-heading"><h2>Demo activity</h2><span>EXAMPLE ONLY</span></div>
+        <div class="activity-panel">
+          <div class="activity-row"><span>Sample PDF batch prepared for review</span><span class="sample-tag">DEMO</span></div>
+          <div class="activity-row"><span>Attendance report preview ready</span><span class="sample-tag">DEMO</span></div>
+        </div>
+      </section>
+
+      <section class="screen module-panel" data-panel="renamer" aria-labelledby="renamer-title" hidden>
+        <div class="module-toolbar"><div><h2 id="renamer-title">PDF batch review</h2><span class="toolbar-meta">2 sample files · no documents loaded</span></div><button class="demo-button" type="button" data-demo-action>＋ Use sample batch</button></div>
+        <div class="table-wrap"><table><thead><tr><th>SAMPLE FILE</th><th>EXTRACTED TITLE</th><th>BEST MATCH</th><th>STATUS</th></tr></thead><tbody><tr><td>resolution_demo_001.pdf</td><td>Community Hall Repair</td><td>Resolution Demo 001</td><td><span class="status-pill">REVIEW</span></td></tr><tr><td>resolution_demo_002.pdf</td><td>Road Safety Request</td><td>Resolution Demo 002</td><td><span class="status-pill">REVIEW</span></td></tr></tbody></table></div>
+        <div class="module-foot"><p>Review each proposed match before confirming a rename.</p><button class="demo-button" type="button" data-demo-action>Confirm sample rename</button></div>
+      </section>
+
+      <section class="screen module-panel" data-panel="extractor" aria-labelledby="extractor-title" hidden>
+        <div class="module-toolbar"><div><h2 id="extractor-title">Extracted spreadsheet rows</h2><span class="toolbar-meta">3 synthetic records · 1 item needs review</span></div><button class="demo-button" type="button" data-demo-action>＋ Add sample PDFs</button></div>
+        <div class="table-wrap"><table><thead><tr><th>DOCUMENT</th><th>REFERENCE</th><th>DATE</th><th>CHECK</th></tr></thead><tbody><tr><td>sample_document_01.pdf</td><td>DEMO-001</td><td>2026-01-12</td><td><span class="status-pill">READY</span></td></tr><tr><td>sample_document_02.pdf</td><td>DEMO-002</td><td>2026-02-08</td><td><span class="status-pill">REVIEW</span></td></tr><tr><td>sample_document_03.pdf</td><td>DEMO-003</td><td>2026-03-15</td><td><span class="status-pill">READY</span></td></tr></tbody></table></div>
+        <div class="module-foot"><p>Rows shown here are invented for this demo.</p><button class="demo-button" type="button" data-demo-action>Export sample workbook</button></div>
+      </section>
+
+      <section class="screen module-panel" data-panel="dtr" aria-labelledby="dtr-title" hidden>
+        <div class="module-toolbar"><div><h2 id="dtr-title">Attendance report review</h2><span class="toolbar-meta">Sample period · October 2026</span></div><button class="demo-button" type="button" data-demo-action>＋ Add sample report</button></div>
+        <div class="table-wrap"><table><thead><tr><th>DEMO ID</th><th>DATE</th><th>TIME IN</th><th>TIME OUT</th><th>REVIEW</th></tr></thead><tbody><tr><td>DEMO-EMP-01</td><td>2026-10-01</td><td>08:00</td><td>17:00</td><td><span class="status-pill">MATCHED</span></td></tr><tr><td>DEMO-EMP-02</td><td>2026-10-01</td><td>08:12</td><td>16:58</td><td><span class="status-pill">MATCHED</span></td></tr></tbody></table></div>
+        <div class="module-foot"><p>Names and times are synthetic examples, not attendance records.</p><button class="demo-button" type="button" data-demo-action>Generate sample DTR</button></div>
+      </section>
+
+      <section class="screen module-panel" data-panel="transcription" aria-labelledby="transcription-title" hidden>
+        <div class="module-toolbar"><div><h2 id="transcription-title">Recording transcription</h2><span class="toolbar-meta">Sample clip · 00:18</span></div><button class="demo-button" type="button" data-show-transcript>Generate sample transcript</button></div>
+        <div class="activity-panel"><div class="activity-row"><span>sample_meeting_clip.mp4</span><span class="sample-tag">DEMO MEDIA</span></div><div class="activity-row"><span>Language detection</span><span>English · sample</span></div></div>
+        <div class="transcript-box" id="sample-transcript" hidden>“Welcome to the sample workflow. This demonstration shows how a recording can be transcribed and reviewed before the final text is used.”</div>
+      </section>
+
+      <p class="footer-note">Browser demo only. It does not open the Windows application, access local files, or save/export real data.</p>
+    </main>
+  </div>
+  <div class="toast" id="demo-toast" role="status" aria-live="polite" hidden></div>
+  <script>
+    (() => {
+      const navItems = Array.from(document.querySelectorAll(".nav-item"));
+      const panels = Array.from(document.querySelectorAll("[data-panel]"));
+      const pageTitle = document.querySelector("#page-title");
+      const pageDescription = document.querySelector("#page-description");
+      const toast = document.querySelector("#demo-toast");
+      let toastTimer;
+
+      function openScreen(screenName) {
+        const selected = navItems.find((item) => item.dataset.screen === screenName);
+        const panel = panels.find((item) => item.dataset.panel === screenName);
+        if (!selected || !panel) return;
+
+        navItems.forEach((item) => {
+          const active = item === selected;
+          item.setAttribute("aria-current", String(active ? "page" : "false"));
+        });
+        panels.forEach((item) => {
+          item.hidden = item !== panel;
+        });
+        pageTitle.textContent = selected.dataset.title;
+        pageDescription.textContent = selected.dataset.description;
+      }
+
+      function showDemoNotice(message) {
+        toast.textContent = message;
+        toast.hidden = false;
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => {
+          toast.hidden = true;
+        }, 3200);
+      }
+
+      navItems.forEach((item) => {
+        item.addEventListener("click", () => openScreen(item.dataset.screen));
+      });
+      document.querySelectorAll("[data-open-screen]").forEach((button) => {
+        button.addEventListener("click", () => openScreen(button.dataset.openScreen));
+      });
+      document.querySelectorAll("[data-demo-action]").forEach((button) => {
+        button.addEventListener("click", () => {
+          showDemoNotice("Demo only — no files are read, changed, or exported.");
+        });
+      });
+      document.querySelector("[data-show-transcript]").addEventListener("click", () => {
+        document.querySelector("#sample-transcript").hidden = false;
+        showDemoNotice("Sample transcript shown — no recording was processed.");
+      });
+    })();
+  </script>
+</body>
+</html>
