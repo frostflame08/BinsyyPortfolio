@@ -3,286 +3,420 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090B14">
-  <meta name="description" content="Interactive browser demo of the BINSYY Worksystem using sample data only.">
-  <title>BINSYY Worksystem · Browser Demo</title>
-  <style>
-    :root {
-      color-scheme: dark;
-      --background: #090B14;
-      --sidebar: #0D1020;
-      --surface: #111525;
-      --surface-alt: #181C2D;
-      --text: #F4F2FA;
-      --muted: #9BA3B8;
-      --faint: #7F879E;
-      --primary: #A855F7;
-      --primary-hover: #C084FC;
-      --gold: #F59A55;
-      --border: #292D43;
-      font-family: "Segoe UI", Arial, sans-serif;
-    }
-
-    * { box-sizing: border-box; }
-    body { min-width: 320px; min-height: 100vh; margin: 0; overflow-x: hidden; background: var(--background); color: var(--text); line-height: 1.5; }
-    button, a { font: inherit; }
-    a { color: inherit; }
-    button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--primary-hover); outline-offset: 3px; }
-    [hidden] { display: none !important; }
-    .app-layout { display: grid; min-height: 100vh; grid-template-columns: clamp(190px, 18.5vw, 280px) minmax(0, 1fr); }
-    .sidebar { display: flex; min-height: 100vh; flex-direction: column; padding: 1rem 0.75rem; background: var(--sidebar); border-right: 1px solid var(--border); }
-    .brand { display: flex; align-items: center; gap: 0.6rem; margin: 0 0.15rem 1.7rem; color: var(--text); text-decoration: none; }
-    .brand-mark { display: grid; width: 34px; height: 36px; place-items: center; color: var(--primary-hover); font-size: 1.35rem; font-weight: 700; }
-    .brand-name { font-size: 0.78rem; font-weight: 700; }
-    .brand-name small { display: block; color: var(--primary-hover); font-size: 0.52rem; letter-spacing: 0.1em; }
-    .sidebar-heading { padding: 0 0.55rem 0.45rem; color: var(--faint); font-size: 0.58rem; font-weight: 700; letter-spacing: 0.12em; }
-    .nav-list { display: grid; gap: 0.18rem; }
-    .nav-item { display: grid; width: 100%; min-height: 35px; grid-template-columns: 1.8rem 1fr; align-items: center; gap: 0.5rem; padding: 0.45rem 0.65rem; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #C1C6D4; cursor: pointer; font-size: 0.7rem; text-align: left; transition: background 150ms ease, color 150ms ease; }
-    .nav-item:hover { background: #1D1E30; color: #FFFFFF; }
-    .nav-item[aria-current="page"] { border-color: #532F80; background: linear-gradient(105deg, #7730CA, #412169); color: #F2E5FF; font-weight: 700; }
-    .nav-icon { color: #A8B0C4; font-size: 0.9rem; text-align: center; }
-    .nav-item[aria-current="page"] .nav-icon { color: #F2E5FF; }
-    .sidebar-footer { display: grid; gap: 0.18rem; margin-top: auto; padding-top: 0.7rem; border-top: 1px solid #2D3044; }
-    .sidebar-footer button { padding: 0.45rem 0.65rem; border: 0; background: transparent; color: #A8B0C4; font-size: 0.68rem; text-align: left; }
-    .sidebar-footer button:disabled { opacity: 0.8; }
-    main { min-width: 0; padding: clamp(1rem, 2.2vw, 2rem); }
-    .page-heading { display: flex; min-height: 78px; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.7rem; padding: 0.85rem 1rem; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); }
-    .eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; color: var(--primary-hover); font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em; }
-    .privacy-chip { padding: 0.2rem 0.4rem; border: 1px solid var(--border); color: var(--muted); font-size: 0.52rem; letter-spacing: 0.04em; }
-    h1, h2, h3, p { margin-top: 0; }
-    h1 { margin: 0.25rem 0 0.1rem; font-size: clamp(1.1rem, 1.6vw, 1.35rem); font-weight: 700; line-height: 1.25; }
-    .page-description { max-width: 650px; margin: 0; color: var(--muted); font-size: 0.72rem; }
-    .header-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.5rem; }
-    .back-link { min-height: 36px; padding: 0.45rem 0.7rem; border: 1px solid #65428B; border-radius: 4px; background: #34204D; color: var(--primary-hover); cursor: pointer; font-size: 0.67rem; font-weight: 700; white-space: nowrap; }
-    .back-link:hover { background: #563078; color: #FFFFFF; }
-    .search-box { display: flex; min-height: 36px; align-items: center; gap: 0.35rem; padding: 0 0.55rem; border: 1px solid var(--border); border-radius: 4px; background: var(--surface-alt); color: var(--muted); }
-    .search-box input { width: clamp(130px, 16vw, 240px); border: 0; outline: 0; background: transparent; color: var(--text); font-size: 0.7rem; }
-    .profile-mark { display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid #8B55B7; border-radius: 50%; background: #583277; color: #FFFFFF; font-size: 0.78rem; font-weight: 700; }
-    .hero-panel { display: grid; min-height: clamp(110px, 18vw, 220px); place-items: center; overflow: hidden; padding: 1rem; border-radius: 14px; background: var(--surface); color: var(--muted); font-size: clamp(1rem, 2vw, 1.5rem); font-weight: 700; letter-spacing: 0.08em; }
-    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 1rem 0 0.6rem; }
-    .section-heading h2 { margin: 0; font-size: 0.92rem; font-weight: 700; }
-    .section-heading span { color: var(--muted); font-size: 0.58rem; letter-spacing: 0.07em; }
-    .module-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); gap: 0.65rem; }
-    .module-card { display: grid; min-height: 130px; grid-template-columns: 4.2rem minmax(0, 1fr); align-items: center; gap: 0.75rem; padding: 0.8rem; border: 1px solid rgba(255,255,255,0.08); border-radius: 5px; background: linear-gradient(120deg, var(--card-start), var(--card-end)); cursor: pointer; transition: filter 150ms ease, transform 150ms ease; }
-    .module-card:hover { filter: brightness(1.16); transform: translateY(-2px); }
-    .module-card[data-module="folder"] { --card-start: #28143B; --card-end: #381B4C; --card-accent: #B66BFF; }
-    .module-card[data-module="excel"] { --card-start: #12333A; --card-end: #1B3B40; --card-accent: #41E0A7; }
-    .module-card[data-module="files"] { --card-start: #281438; --card-end: #481A46; --card-accent: #D06BFF; }
-    .module-card[data-module="transcription"] { --card-start: #281346; --card-end: #481F5A; --card-accent: #D469FF; }
-    .module-card[data-module="dtr"] { --card-start: #432519; --card-end: #3B2038; --card-accent: #F2A64F; }
-    .module-icon { display: grid; width: 3.8rem; height: 3.8rem; place-items: center; border: 1px solid color-mix(in srgb, var(--card-accent), transparent 35%); border-radius: 50%; background: color-mix(in srgb, var(--card-accent), transparent 87%); color: #F8F5FF; font-size: 1.15rem; font-weight: 700; }
-    .module-card h3 { margin: 0 0 0.3rem; color: #F8F5FF; font-size: 0.82rem; font-weight: 700; }
-    .module-card p { margin: 0; color: #C6C4D3; font-size: 0.67rem; line-height: 1.45; }
-    .open-module { grid-column: 2; justify-self: start; margin-top: 0.15rem; padding: 0; border: 0; background: transparent; color: var(--gold); cursor: pointer; font-size: 0.62rem; font-weight: 700; }
-    .open-module:hover { color: #FFD09B; }
-    .module-panel { padding: 1rem; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); }
-    .module-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--border); }
-    .module-toolbar h2 { margin: 0; font-size: 1rem; font-weight: 700; }
-    .toolbar-meta { color: var(--muted); font-size: 0.65rem; }
-    .demo-button { display: inline-flex; min-height: 34px; align-items: center; justify-content: center; gap: 0.45rem; padding: 0.45rem 0.7rem; border: 1px solid #65428B; border-radius: 4px; background: #34204D; color: var(--primary-hover); cursor: pointer; font-size: 0.66rem; font-weight: 700; }
-    .demo-button:hover { background: #563078; color: #FFFFFF; }
-    .table-wrap { overflow-x: auto; margin-top: 0.8rem; border: 1px solid var(--border); }
-    table { width: 100%; border-collapse: collapse; text-align: left; }
-    th, td { padding: 0.65rem 0.7rem; border-bottom: 1px solid var(--border); font-size: 0.68rem; white-space: nowrap; }
-    th { background: var(--surface-alt); color: var(--muted); font-size: 0.58rem; font-weight: 700; letter-spacing: 0.06em; }
-    td { color: #DCD7E8; }
-    tbody tr:last-child td { border-bottom: 0; }
-    .status-pill { display: inline-flex; padding: 0.18rem 0.4rem; border: 1px solid rgba(35,191,161,0.35); color: #58D6A4; font-size: 0.56rem; }
-    .module-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.7rem; margin-top: 0.8rem; }
-    .module-foot p { margin: 0; color: var(--muted); font-size: 0.64rem; }
-    .activity-panel { margin-top: 0.8rem; padding: 0.9rem; border: 1px solid var(--border); background: var(--surface-alt); }
-    .activity-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; color: #DCD7E8; font-size: 0.68rem; }
-    .activity-row + .activity-row { margin-top: 0.55rem; padding-top: 0.55rem; border-top: 1px solid var(--border); }
-    .sample-tag { color: var(--primary-hover); font-size: 0.58rem; font-weight: 700; letter-spacing: 0.06em; }
-    .transcript-box { margin-top: 0.8rem; padding: 0.9rem; border-left: 2px solid var(--primary); background: var(--surface-alt); color: #DCD7E8; font-size: 0.74rem; line-height: 1.7; }
-    .toast { position: fixed; right: 1rem; bottom: 1rem; z-index: 5; max-width: min(420px, calc(100vw - 2rem)); padding: 0.75rem 0.9rem; border: 1px solid var(--primary); border-radius: 4px; background: var(--surface); color: var(--text); font-size: 0.72rem; }
-    .footer-note { margin-top: 1rem; color: var(--faint); font-size: 0.61rem; text-align: center; }
-
-    @media (max-width: 900px) {
-      .app-layout { grid-template-columns: 1fr; }
-      .sidebar { min-height: 0; padding: 0.55rem; border-right: 0; border-bottom: 1px solid var(--border); }
-      .brand { margin: 0 0.2rem 0.5rem; }
-      .sidebar-heading, .sidebar-footer { display: none; }
-      .nav-list { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.2rem; }
-      .nav-item { min-height: 38px; gap: 0.35rem; padding: 0.35rem 0.5rem; }
-      main { padding: 1rem; }
-    }
-    @media (max-width: 560px) {
-      .page-heading { align-items: flex-start; flex-direction: column; }
-      .header-actions { width: 100%; justify-content: flex-start; }
-      .search-box { flex: 1; }
-      .search-box input { width: 100%; }
-      .module-grid { grid-template-columns: 1fr; }
-      .module-card { min-height: 112px; }
-      main { padding: 0.7rem; }
-    }
-  </style>
+  <meta name="description" content="Rhobin Estrella is an IT professional focused on systems development, automation, technical support, and data management.">
+  <meta name="theme-color" content="#151719">
+  <title>Rhobin Estrella — BINSYY</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="portfolio.css">
 </head>
 <body>
-  <div class="app-layout">
-    <aside class="sidebar">
-      <a class="brand" href="#main" aria-label="BINSYY Worksystem dashboard">
-        <span class="brand-mark" aria-hidden="true">B</span>
-        <span class="brand-name">BINSYY<small>WORKSYSTEM</small></span>
-      </a>
-      <div class="sidebar-heading">WORKSPACE</div>
-      <nav class="nav-list" aria-label="Worksystem modules">
-        <button class="nav-item" type="button" data-screen="dashboard" data-title="Welcome back, Binsyy! 👋" data-description="Your all-in-one productivity toolkit" aria-current="page"><span class="nav-icon" aria-hidden="true">⌂</span><span>Dashboard</span></button>
-        <button class="nav-item" type="button" data-screen="renamer" data-title="Folder Rename" data-description="Bulk rename files and folders using Excel data." aria-current="false"><span class="nav-icon" aria-hidden="true">▣</span><span>Folder Rename</span></button>
-        <button class="nav-item" type="button" data-screen="extractor" data-title="PDF to Excel" data-description="Extract document data from PDF to Excel." aria-current="false"><span class="nav-icon" aria-hidden="true">▤</span><span>PDF to Excel</span></button>
-        <button class="nav-item" type="button" data-screen="files" data-title="My Files" data-description="Manage and organize your file library." aria-current="false"><span class="nav-icon" aria-hidden="true">▱</span><span>My Files</span></button>
-        <button class="nav-item" type="button" data-screen="transcription" data-title="Video Transcription" data-description="Transcribe video and audio files." aria-current="false"><span class="nav-icon" aria-hidden="true">▶</span><span>Video Transcription</span></button>
-        <button class="nav-item" type="button" data-screen="dtr" data-title="Biometric DTR" data-description="Process biometric records and generate DTR (CS Form 48)." aria-current="false"><span class="nav-icon" aria-hidden="true">◉</span><span>Biometric DTR</span></button>
+  <div class="ambient-background" aria-hidden="true"></div>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="#home" aria-label="binsyy, home">binsyy<span>.</span></a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="#work">Work</a>
+        <a href="#about">About</a>
+        <a href="#skills">Skills</a>
+        <a href="#experience">Experience</a>
+        <a href="#contact">Contact</a>
       </nav>
-      <div class="sidebar-footer">
-        <button type="button" disabled>⚙ &nbsp; Settings</button>
-        <button type="button" disabled>ⓘ &nbsp; About</button>
+      <a class="nav-contact" href="mailto:estrellarhobin16@gmail.com">Let’s talk <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="home" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-copy reveal">
+          <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> IT PROFESSIONAL <span class="eyebrow-divider">/</span> SYSTEMS &amp; AUTOMATION</p>
+          <p class="hero-name">Rhobin Estrella</p>
+          <h1 id="hero-title">Building systems.<br><span>Solving problems.</span></h1>
+          <p class="hero-intro">IT professional focused on systems development, automation, technical support, and data management.</p>
+          <p class="hero-note">My work spans system development, desktop automation, computer and CCTV support, and property research.</p>
+          <div class="button-row">
+            <a class="button button-primary" href="#work">Explore my work <span aria-hidden="true">↓</span></a>
+            <a class="button button-outline" href="rhobin-estrella-cv.pdf" download>Download CV <span aria-hidden="true">↗</span></a>
+            <a class="button button-text" href="#contact">Contact</a>
+          </div>
+          <div class="hero-foot">
+            <span>Based in Bulacan, Philippines</span>
+            <a href="mailto:estrellarhobin16@gmail.com">estrellarhobin16@gmail.com <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <figure class="portrait-frame reveal">
+          <div class="portrait-image-wrap">
+            <img class="portrait" src="portrait.jpg" width="410" height="611" alt="Portrait of Rhobin Estrella" fetchpriority="high" decoding="async">
+          </div>
+          <figcaption><span>RHOBIN ESTRELLA</span><span>INFORMATION TECHNOLOGY</span></figcaption>
+        </figure>
+        <span class="hero-index" aria-hidden="true">PORTFOLIO&nbsp; — &nbsp;2026</span>
       </div>
-    </aside>
+    </section>
 
-    <main id="main">
-      <header class="page-heading">
-        <div>
-          <div class="eyebrow"><span>WORKSPACE</span><span class="privacy-chip">SAMPLE DATA · NO FILE PROCESSING</span></div>
-          <h1 id="page-title">Welcome back, Binsyy! 👋</h1>
-          <p class="page-description" id="page-description">Your all-in-one productivity toolkit</p>
+    <section class="section work-section" id="work" aria-labelledby="work-title">
+      <div class="container">
+        <div class="section-topline"><span>01 — SELECTED WORK</span><span>DESKTOP TOOLS &amp; PROFESSIONAL CONTRIBUTIONS</span></div>
+        <div class="section-intro reveal">
+          <h2 id="work-title">Selected work.</h2>
+          <p>Personal tools and documented professional work. Client, document, and attendance records stay private.</p>
         </div>
-        <div class="header-actions">
-          <button class="back-link" type="button" data-browser-back>← Back</button>
-          <label class="search-box" aria-label="Search modules">
-            <span aria-hidden="true">⌕</span>
-            <input id="module-search" type="search" placeholder="Search modules, files, or tools..." autocomplete="off">
-          </label>
-          <button class="back-link" type="button" data-notifications aria-label="Notifications">♢</button>
-          <span class="profile-mark" aria-label="BINSYY profile">B</span>
+        <div class="work-filters" role="group" aria-label="Filter projects by category">
+          <button class="filter-button is-active" type="button" data-filter="all" aria-pressed="true">All work</button>
+          <button class="filter-button" type="button" data-filter="systems" aria-pressed="false">Systems development</button>
+          <button class="filter-button" type="button" data-filter="automation" aria-pressed="false">AI &amp; automation</button>
+          <button class="filter-button" type="button" data-filter="support" aria-pressed="false">IT support</button>
+          <button class="filter-button" type="button" data-filter="crm" aria-pressed="false">CRM &amp; workflows</button>
+          <button class="filter-button" type="button" data-filter="research" aria-pressed="false">Real estate data</button>
         </div>
-      </header>
 
-      <section class="screen" data-panel="dashboard" aria-labelledby="overview-title">
-        <div class="hero-panel" aria-label="Worksystem banner">BINSYY WORKSYSTEM</div>
-        <div class="section-heading"><h2 id="overview-title">Worksystem Modules</h2><span>SELECT A MODULE</span></div>
-        <div class="module-grid">
-          <article class="module-card" data-module="folder"><span class="module-icon">▣</span><div><h3>Folder Rename</h3><p>Bulk rename files and folders using Excel data.</p><button class="open-module" type="button" data-open-screen="renamer">Open Folder Rename →</button></div></article>
-          <article class="module-card" data-module="excel"><span class="module-icon">▤</span><div><h3>PDF to Excel</h3><p>Extract document data from PDF to Excel.</p><button class="open-module" type="button" data-open-screen="extractor">Open PDF to Excel →</button></div></article>
-          <article class="module-card" data-module="files"><span class="module-icon">▱</span><div><h3>My Files</h3><p>Manage and organize your file library.</p><button class="open-module" type="button" data-open-screen="files">Open My Files →</button></div></article>
-          <article class="module-card" data-module="transcription"><span class="module-icon">▶</span><div><h3>Video Transcription</h3><p>Transcribe video and audio files.</p><button class="open-module" type="button" data-open-screen="transcription">Open Video Transcription →</button></div></article>
-          <article class="module-card" data-module="dtr"><span class="module-icon">◉</span><div><h3>Biometric DTR</h3><p>Process biometric records and generate DTR.</p><button class="open-module" type="button" data-open-screen="dtr">Open DTR Generator →</button></div></article>
+        <div class="project-list" id="project-list">
+          <article class="project-card project-card-feature reveal" data-category="systems">
+            <div class="project-visual visual-worksystem" aria-label="Interactive workflow previews for four BINSYY Worksystem modules">
+              <div class="visual-caption"><span>BINSYY WORKSYSTEM</span><span>INTERACTIVE PREVIEW · NO SOURCE DATA</span></div>
+              <div class="system-preview-shell">
+                <div class="system-preview-nav" role="group" aria-label="Worksystem module previews">
+                  <span class="system-preview-nav-label">SELECT A MODULE</span>
+                  <button class="system-preview-tab is-active" type="button" data-preview-target="preview-renamer" aria-controls="preview-renamer" aria-pressed="true"><span>01</span>PDF auto-renamer</button>
+                  <button class="system-preview-tab" type="button" data-preview-target="preview-extractor" aria-controls="preview-extractor" aria-pressed="false"><span>02</span>PDF to spreadsheet</button>
+                  <button class="system-preview-tab" type="button" data-preview-target="preview-dtr" aria-controls="preview-dtr" aria-pressed="false"><span>03</span>Biometric DTR</button>
+                  <button class="system-preview-tab" type="button" data-preview-target="preview-transcription" aria-controls="preview-transcription" aria-pressed="false"><span>04</span>Video transcription</button>
+                </div>
+                <div class="system-preview-panel-wrap" aria-live="polite">
+                  <section class="system-preview-panel" id="preview-renamer" aria-labelledby="preview-title-renamer">
+                    <p class="system-preview-kicker">PDF AUTO-RENAME · MODULE PREVIEW</p>
+                    <h4 id="preview-title-renamer">Match first. Confirm the rename.</h4>
+                    <p>Review extracted details and candidate matches before filenames are changed.</p>
+                    <ol class="system-preview-steps"><li><span>01</span>Choose PDF batch</li><li><span>02</span>Review matches</li><li><span>03</span>Confirm rename</li></ol>
+                    <p class="system-preview-note">WORKFLOW WALKTHROUGH · NOT A LIVE APP SCREEN</p>
+                  </section>
+                  <section class="system-preview-panel" id="preview-extractor" aria-labelledby="preview-title-extractor" hidden>
+                    <p class="system-preview-kicker">PDF TO SPREADSHEET · MODULE PREVIEW</p>
+                    <h4 id="preview-title-extractor">Extract, check, then export.</h4>
+                    <p>Review extracted fields and items that need attention before creating a workbook.</p>
+                    <ol class="system-preview-steps"><li><span>01</span>Select PDF files</li><li><span>02</span>Review extracted fields</li><li><span>03</span>Export workbook</li></ol>
+                    <p class="system-preview-note">WORKFLOW WALKTHROUGH · NO DOCUMENT DATA</p>
+                  </section>
+                  <section class="system-preview-panel" id="preview-dtr" aria-labelledby="preview-title-dtr" hidden>
+                    <p class="system-preview-kicker">BIOMETRIC DTR · MODULE PREVIEW</p>
+                    <h4 id="preview-title-dtr">Turn reports into a reviewed DTR.</h4>
+                    <p>Combine biometric reports, review unmatched employees, and generate the workbook.</p>
+                    <ol class="system-preview-steps"><li><span>01</span>Add reports</li><li><span>02</span>Review unmatched</li><li><span>03</span>Generate DTR</li></ol>
+                    <p class="system-preview-note">WORKFLOW WALKTHROUGH · NO ATTENDANCE DATA</p>
+                  </section>
+                  <section class="system-preview-panel" id="preview-transcription" aria-labelledby="preview-title-transcription" hidden>
+                    <p class="system-preview-kicker">VIDEO TRANSCRIPTION · MODULE PREVIEW</p>
+                    <h4 id="preview-title-transcription">From recording to readable transcript.</h4>
+                    <p>Choose media, create a transcript, and review the resulting text.</p>
+                    <ol class="system-preview-steps"><li><span>01</span>Select recording</li><li><span>02</span>Transcribe audio</li><li><span>03</span>Review transcript</li></ol>
+                    <p class="system-preview-note">WORKFLOW WALKTHROUGH · NO RECORDING DATA</p>
+                  </section>
+                </div>
+              </div>
+            </div>
+            <div class="project-content">
+              <a class="worksystem-cta" href="https://frostflame08.github.io/BinsyyPortfolio/worksystem/" aria-label="Open the interactive BINSYY Worksystem browser demo">OPEN BINSYY WORKSYSTEM DEMO <span aria-hidden="true">↗</span></a>
+              <div class="project-meta"><span>SYSTEMS DEVELOPMENT &amp; AUTOMATION</span><span>01 / 06</span></div>
+              <h3>BINSYY Worksystem</h3>
+              <p class="project-lede">A Windows desktop toolkit that brings document processing, attendance reporting, and transcription tools into one launcher.</p>
+              <div class="project-tags"><span>Python</span><span>Tkinter</span><span>PyMuPDF</span><span>pandas</span><span>openpyxl</span><span>Tesseract OCR</span></div>
+              <details class="case-study" id="case-worksystem">
+                <summary>Case study <span aria-hidden="true">＋</span></summary>
+                <div class="case-study-body">
+                  <p><strong>Problem addressed</strong> PDF and attendance workflows can involve repetitive matching, review, and spreadsheet steps.</p>
+                  <p><strong>My contribution</strong> Developed a desktop launcher for batch PDF renaming, PDF-to-spreadsheet extraction, biometric attendance report processing, and video transcription. The document and attendance tools include review paths for uncertain matches and checks before output.</p>
+                  <p class="disclosure-note">Personal project. The interactive preview shows documented workflows, not the live desktop application. No source documents, attendance records, or client files are included.</p>
+                </div>
+              </details>
+            </div>
+          </article>
+
+          <article class="project-card project-card-feature reveal" data-category="automation">
+            <div class="project-visual visual-jarvis" aria-label="Illustrative JARVIS-PC flow from a desktop task through a local model and user approval to Windows tools">
+              <div class="visual-caption"><span>PERSONAL PROJECT</span><span>SYSTEM FLOW · ILLUSTRATIVE</span></div>
+              <div class="system-diagram">
+                <div class="system-stage"><span>01 / REQUEST</span><strong>Desktop task</strong></div>
+                <span class="diagram-arrow" aria-hidden="true">→</span>
+                <div class="system-stage system-stage-core"><span>02 / LOCAL MODEL</span><strong>Ollama +<br>Qwen2.5-VL</strong><small>Plan and inspect</small></div>
+                <span class="diagram-arrow" aria-hidden="true">→</span>
+                <div class="system-stage system-stage-gate"><span>03 / APPROVAL</span><strong>User review</strong></div>
+                <span class="diagram-arrow" aria-hidden="true">→</span>
+                <div class="system-stage"><span>04 / ACTION</span><strong>Windows tools</strong><small>Apps and browser</small></div>
+              </div>
+              <p class="system-note">SCREENSHOT VISION&nbsp; / &nbsp;MULTI-STEP EXECUTION&nbsp; / &nbsp;USER-APPROVED ACTIONS</p>
+            </div>
+            <div class="project-content">
+              <div class="project-meta"><span>AI &amp; COMPUTER AUTOMATION</span><span>02 / 06</span></div>
+              <h3>JARVIS-PC</h3>
+              <p class="project-lede">A local AI assistant for Windows desktop tasks, built around useful tools and user-approved actions.</p>
+              <div class="project-tags"><span>Python</span><span>Ollama</span><span>Qwen2.5-VL</span><span>Playwright</span><span>Windows</span></div>
+              <details class="case-study" id="case-jarvis">
+                <summary>Case study <span aria-hidden="true">＋</span></summary>
+                <div class="case-study-body">
+                  <p><strong>Problem addressed</strong> Desktop tasks can involve repetitive steps and context switching between applications.</p>
+                  <p><strong>My contribution</strong> Implemented local model integration, application control, Playwright browser navigation, multi-step execution, screenshot vision, and approval-gated actions. The project content records live Notepad workflows and automated tests during development.</p>
+                  <p class="disclosure-note">Personal project. This diagram summarizes the recorded capabilities; no application screenshot was supplied.</p>
+                </div>
+              </details>
+              <a class="project-link" href="#case-jarvis" data-open-case="case-jarvis">View project <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+
+          <article class="project-card reveal" data-category="crm">
+            <div class="project-visual visual-workflow" aria-label="Illustrative, reconstructed CRM enquiry workflow concept">
+              <div class="visual-caption"><span>RECONSTRUCTED FLOW</span><span>GENERIC CONCEPT · NOT CLIENT DATA</span></div>
+              <div class="workflow-preview">
+                <div class="workflow-mini-node">INQUIRY<span>New lead</span></div>
+                <span class="workflow-connector" aria-hidden="true"></span>
+                <div class="workflow-mini-node">QUALIFY<span>Review details</span></div>
+                <span class="workflow-connector workflow-connector-dashed" aria-hidden="true"></span>
+                <div class="workflow-mini-node">FOLLOW UP<span>CRM activity</span></div>
+                <span class="workflow-connector" aria-hidden="true"></span>
+                <div class="workflow-mini-node workflow-mini-node-accent">APPOINTMENT<span>Scheduled</span></div>
+                <div class="watermark-preview" aria-hidden="true">BINSYY · CONCEPT</div>
+              </div>
+            </div>
+            <div class="project-content">
+              <div class="project-meta"><span>CRM &amp; WORKFLOW AUTOMATION</span><span>03 / 06</span></div>
+              <h3>CRM workflow showcase</h3>
+              <p class="project-lede">A reconstructed enquiry-flow concept, presented as a navigable, watermarked diagram.</p>
+              <div class="project-tags"><span>Draw.io</span><span>CRM</span><span>HTML</span><span>JavaScript</span></div>
+              <details class="case-study" id="case-crm">
+                <summary>Case study <span aria-hidden="true">＋</span></summary>
+                <div class="case-study-body">
+                  <p><strong>Problem addressed</strong> A workflow is easier to discuss when its sequence and decision points are visible.</p>
+                  <p><strong>My contribution</strong> Worked on branch alignment, condition labels, dashed connections, and an interactive viewer concept with watermark protection.</p>
+                  <p class="disclosure-note">This portfolio diagram is a generic reconstruction for demonstration only. It does not expose or represent a client’s exact workflow or records.</p>
+                </div>
+              </details>
+              <button class="project-link workflow-launch" type="button" aria-haspopup="dialog" aria-controls="workflow-dialog">Open workflow viewer <span aria-hidden="true">↗</span></button>
+            </div>
+          </article>
+
+          <article class="project-card reveal" data-category="support">
+            <div class="project-visual visual-support" aria-label="Overview of documented Barangay support responsibilities">
+              <div class="visual-caption"><span>PROFESSIONAL CONTRIBUTION</span><span>INTERNAL SYSTEMS · DETAILS WITHHELD</span></div>
+              <div class="support-board">
+                <p class="support-heading">IT &amp; ADMINISTRATIVE SUPPORT</p>
+                <div class="support-points">
+                  <div class="support-point"><span>01</span><strong>Computer<br>support</strong></div>
+                  <div class="support-point"><span>02</span><strong>CCTV<br>assistance</strong></div>
+                  <div class="support-point"><span>03</span><strong>Document<br>management</strong></div>
+                </div>
+                <p class="support-footer">Also assisted with system development.</p>
+              </div>
+            </div>
+            <div class="project-content">
+              <div class="project-meta"><span>IT SUPPORT &amp; NETWORKING</span><span>04 / 06</span></div>
+              <h3>Barangay IT &amp; system support</h3>
+              <p class="project-lede">Hands-on administrative technology support and assistance with system development.</p>
+              <div class="project-tags"><span>Technical support</span><span>CCTV</span><span>Documentation</span></div>
+              <details class="case-study" id="case-support">
+                <summary>Case study <span aria-hidden="true">＋</span></summary>
+                <div class="case-study-body">
+                  <p><strong>Problem addressed</strong> Day-to-day administrative work depends on working computers, accessible documentation, and supported CCTV systems.</p>
+                  <p><strong>My contribution</strong> Provided computer and CCTV technical support, managed documents, and assisted with system development.</p>
+                  <p class="disclosure-note">Internal records and confidential operational details are not published. No networking responsibilities are claimed here.</p>
+                </div>
+              </details>
+              <a class="project-link" href="#case-support" data-open-case="case-support">View project <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+
+          <article class="project-card reveal" data-category="research">
+            <div class="project-visual visual-research" aria-label="Summary of property research areas: property data, zoning, access, and dataset accuracy">
+              <div class="visual-caption"><span>PROFESSIONAL CONTRIBUTION</span><span>RESEARCH FRAMEWORK · NO PROPERTY DATA</span></div>
+              <div class="research-route">
+                <p class="research-title">PROPERTY RESEARCH</p>
+                <div class="research-points">
+                  <div><span>01</span><strong>Property<br>data</strong></div>
+                  <div><span>02</span><strong>Zoning</strong></div>
+                  <div><span>03</span><strong>Access</strong></div>
+                  <div><span>04</span><strong>Dataset<br>accuracy</strong></div>
+                </div>
+                <p class="research-tools">LANDVISION&nbsp; / &nbsp;LANDID&nbsp; / &nbsp;DATATREE</p>
+              </div>
+            </div>
+            <div class="project-content">
+              <div class="project-meta"><span>REAL ESTATE DATA ANALYSIS</span><span>05 / 06</span></div>
+              <h3>Property research &amp; validation</h3>
+              <p class="project-lede">Research support for property evaluation, acquisition work, and accurate real estate datasets.</p>
+              <div class="project-tags"><span>LandVision</span><span>LandID</span><span>DataTree</span></div>
+              <details class="case-study" id="case-research">
+                <summary>Case study <span aria-hidden="true">＋</span></summary>
+                <div class="case-study-body">
+                  <p><strong>Problem addressed</strong> Property research requires careful validation of land details, zoning, and access information.</p>
+                  <p><strong>My contribution</strong> At DC Agency, analyzed land properties, evaluated zoning and access, validated research using LandVision, LandID, and DataTree, and maintained accurate datasets for acquisition research.</p>
+                  <p class="disclosure-note">Professional contribution. This is a responsibility overview, not a sample property record; client and parcel details are not shown.</p>
+                </div>
+              </details>
+              <a class="project-link" href="#case-research" data-open-case="case-research">View project <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+
+          <article class="project-card reveal" data-category="systems">
+            <div class="project-visual visual-portfolio" aria-label="Typography-led summary of the BINSYY portfolio project">
+              <div class="visual-caption"><span>PERSONAL WEB PROJECT</span><span>RESPONSIVE PORTFOLIO</span></div>
+              <div class="portfolio-statement">
+                <strong>binsyy<span>.</span></strong>
+                <p>A personal site built with<br>HTML, CSS &amp; JavaScript.</p>
+                <div><span>RESPONSIVE</span><span>GITHUB PAGES</span><span>NO BUILD STEP</span></div>
+              </div>
+            </div>
+            <div class="project-content">
+              <div class="project-meta"><span>SYSTEMS DEVELOPMENT</span><span>06 / 06</span></div>
+              <h3>BINSYY portfolio</h3>
+              <p class="project-lede">A lightweight personal site for presenting technical work and professional experience.</p>
+              <div class="project-tags"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>GitHub Pages</span></div>
+              <details class="case-study" id="case-portfolio">
+                <summary>Case study <span aria-hidden="true">＋</span></summary>
+                <div class="case-study-body">
+                  <p><strong>Problem addressed</strong> A portfolio should make real experience and technical projects easy to explore without exposing private client information.</p>
+                  <p><strong>My contribution</strong> Designed and built this responsive, accessible, static portfolio with filterable work, expandable case studies, and a protected workflow demonstration.</p>
+                  <p class="disclosure-note">Plain HTML, CSS, and JavaScript. No source-site screenshot was supplied, so this preview uses typography rather than a simulated browser window.</p>
+                </div>
+              </details>
+              <a class="project-link" href="#case-portfolio" data-open-case="case-portfolio">View project <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
         </div>
-      </section>
+        <p class="empty-state" id="empty-state" hidden>No projects in this category yet.</p>
+      </div>
+    </section>
 
-      <section class="screen module-panel" data-panel="renamer" aria-labelledby="renamer-title" hidden>
-        <div class="module-toolbar"><div><h2 id="renamer-title">Folder Rename</h2><span class="toolbar-meta">2 sample files · no documents loaded</span></div><div class="header-actions"><button class="demo-button" type="button" data-open-screen="dashboard">← Back to Dashboard</button><button class="demo-button" type="button" data-demo-action>＋ Use sample batch</button></div></div>
-        <div class="table-wrap"><table><thead><tr><th>SAMPLE FILE</th><th>EXTRACTED TITLE</th><th>BEST MATCH</th><th>STATUS</th></tr></thead><tbody><tr><td>resolution_demo_001.pdf</td><td>Community Hall Repair</td><td>Resolution Demo 001</td><td><span class="status-pill">REVIEW</span></td></tr><tr><td>resolution_demo_002.pdf</td><td>Road Safety Request</td><td>Resolution Demo 002</td><td><span class="status-pill">REVIEW</span></td></tr></tbody></table></div>
-        <div class="module-foot"><p>Review each proposed match before confirming a rename.</p><button class="demo-button" type="button" data-demo-action>Confirm sample rename</button></div>
-      </section>
+    <section class="section about-section" id="about" aria-labelledby="about-title">
+      <div class="container about-layout">
+        <div class="section-aside reveal"><span>02 — APPROACH</span><span class="aside-mark" aria-hidden="true">B.</span></div>
+        <div class="about-main reveal">
+          <p class="eyebrow">A LITTLE ABOUT ME</p>
+          <h2 id="about-title">Understand the work.<br><span>Then improve it.</span></h2>
+          <div class="about-copy">
+            <p>I’m an Information Technology graduate with experience in technical support, document management, real estate research, and lead management. I like getting to the root of a problem, keeping information organized, and making routine work easier.</p>
+            <p>Outside of work, I build desktop tools for document workflows, attendance reporting, local AI, and browser automation. I test what I build and keep people in control of actions that affect their computer.</p>
+          </div>
+          <div class="about-values"><span>Thoughtful problem solving</span><span>Reliable execution</span><span>Respect for private data</span></div>
+        </div>
+      </div>
+    </section>
 
-      <section class="screen module-panel" data-panel="extractor" aria-labelledby="extractor-title" hidden>
-        <div class="module-toolbar"><div><h2 id="extractor-title">PDF to Excel</h2><span class="toolbar-meta">3 synthetic records · 1 item needs review</span></div><div class="header-actions"><button class="demo-button" type="button" data-open-screen="dashboard">← Back to Dashboard</button><button class="demo-button" type="button" data-demo-action>＋ Add sample PDFs</button></div></div>
-        <div class="table-wrap"><table><thead><tr><th>DOCUMENT</th><th>REFERENCE</th><th>DATE</th><th>CHECK</th></tr></thead><tbody><tr><td>sample_document_01.pdf</td><td>DEMO-001</td><td>2026-01-12</td><td><span class="status-pill">READY</span></td></tr><tr><td>sample_document_02.pdf</td><td>DEMO-002</td><td>2026-02-08</td><td><span class="status-pill">REVIEW</span></td></tr><tr><td>sample_document_03.pdf</td><td>DEMO-003</td><td>2026-03-15</td><td><span class="status-pill">READY</span></td></tr></tbody></table></div>
-        <div class="module-foot"><p>Rows shown here are invented for this demo.</p><button class="demo-button" type="button" data-demo-action>Export sample workbook</button></div>
-      </section>
+    <section class="section skills-section" id="skills" aria-labelledby="skills-title">
+      <div class="container">
+        <div class="section-topline"><span>03 — TOOLKIT</span><span>TOOLS I HAVE WORKED WITH</span></div>
+        <div class="section-intro reveal">
+          <h2 id="skills-title">Skills &amp; tools.</h2>
+          <p>Languages, platforms, and working skills from my projects and experience.</p>
+        </div>
+        <div class="skills-grid">
+          <article class="skill-category reveal">
+            <div class="skill-heading"><div class="tech-logos" aria-label="Technology logos"><img src="assets/icons/python.svg" alt="Python" width="26" height="26" loading="lazy"><img src="assets/icons/javascript.svg" alt="JavaScript" width="26" height="26" loading="lazy"><img src="assets/icons/openjdk.svg" alt="OpenJDK" width="26" height="26" loading="lazy"><img src="assets/icons/cplusplus.svg" alt="C plus plus" width="26" height="26" loading="lazy"><img src="assets/icons/html5.svg" alt="HTML5" width="26" height="26" loading="lazy"><img src="assets/icons/css.svg" alt="CSS" width="26" height="26" loading="lazy"><img src="assets/icons/git.svg" alt="Git" width="26" height="26" loading="lazy"><img src="assets/icons/github.svg" alt="GitHub" width="26" height="26" loading="lazy"></div><span>01</span></div>
+            <h3>Programming &amp; development</h3>
+            <ul><li>Python</li><li>JavaScript</li><li>Java</li><li>C++</li><li>HTML &amp; CSS</li><li>Git &amp; GitHub</li></ul>
+          </article>
+          <article class="skill-category reveal">
+            <div class="skill-heading"><div class="tech-logos" aria-label="Ollama and Python logos"><img src="assets/icons/ollama.svg" alt="Ollama" width="26" height="26" loading="lazy"><img src="assets/icons/python.svg" alt="Python" width="26" height="26" loading="lazy"><span class="tech-wordmark">Playwright</span></div><span>02</span></div>
+            <h3>AI &amp; automation</h3>
+            <ul><li>Ollama</li><li>Qwen2.5-VL</li><li>Local LLM integration</li><li>Playwright</li><li>Desktop &amp; browser automation</li><li>Tool execution &amp; approval gates</li></ul>
+          </article>
+          <article class="skill-category reveal">
+            <div class="skill-heading"><div class="tech-logos" aria-label="MySQL and MongoDB logos"><img src="assets/icons/mysql.svg" alt="MySQL" width="28" height="26" loading="lazy"><img src="assets/icons/mongodb.svg" alt="MongoDB" width="26" height="26" loading="lazy"></div><span>03</span></div>
+            <h3>Database management</h3>
+            <ul><li>MySQL</li><li>MongoDB</li><li>Data validation</li><li>Dataset maintenance</li><li>Reporting</li></ul>
+          </article>
+          <article class="skill-category reveal">
+            <div class="skill-heading"><div class="tech-logos" aria-label="Cisco and Linux logos"><img src="assets/icons/cisco.svg" alt="Cisco" width="30" height="26" loading="lazy"><img src="assets/icons/linux.svg" alt="Linux" width="26" height="26" loading="lazy"></div><span>04</span></div>
+            <h3>Networking &amp; IT support</h3>
+            <ul><li>Computer troubleshooting</li><li>CCTV system support</li><li>TCP/IP</li><li>LAN / WAN</li><li>Cisco Packet Tracer</li><li>Linux</li></ul>
+          </article>
+          <article class="skill-category reveal">
+            <div class="skill-heading"><div class="tech-logos tech-wordmarks" aria-label="CRM and business tools"><span class="tech-wordmark tech-wordmark-large">GoHighLevel</span><span class="tech-wordmark">Smarter Contact</span></div><span>05</span></div>
+            <h3>CRM &amp; business tools</h3>
+            <ul><li>GoHighLevel</li><li>Smarter Contact</li><li>Lead qualification</li><li>Pipeline management</li><li>Follow-up &amp; scheduling</li></ul>
+          </article>
+          <article class="skill-category reveal">
+            <div class="skill-heading"><div class="tech-logos tech-wordmarks" aria-label="Real estate research tools"><span class="tech-wordmark tech-wordmark-large">LandVision</span><span class="tech-wordmark">LandID</span><span class="tech-wordmark">DataTree</span></div><span>06</span></div>
+            <h3>Real estate research &amp; data</h3>
+            <ul><li>LandVision</li><li>LandID</li><li>DataTree</li><li>Redfin</li><li>Land Insight</li><li>Property validation</li></ul>
+          </article>
+        </div>
+      </div>
+    </section>
 
-      <section class="screen module-panel" data-panel="files" aria-labelledby="files-title" hidden>
-        <div class="module-toolbar"><div><h2 id="files-title">My Files</h2><span class="toolbar-meta">Sample library · no local files loaded</span></div><div class="header-actions"><button class="demo-button" type="button" data-open-screen="dashboard">← Back to Dashboard</button><button class="demo-button" type="button" data-demo-action>＋ Add sample file</button></div></div>
-        <div class="table-wrap"><table><thead><tr><th>FILE NAME</th><th>TYPE</th><th>LOCATION</th><th>STATUS</th></tr></thead><tbody><tr><td>sample_document_01.pdf</td><td>PDF</td><td>My Files</td><td><span class="status-pill">SAMPLE</span></td></tr><tr><td>sample_report.xlsx</td><td>Excel workbook</td><td>My Files / Excel Files</td><td><span class="status-pill">SAMPLE</span></td></tr></tbody></table></div>
-        <div class="module-foot"><p>Files shown are examples only; the browser demo cannot access your computer.</p></div>
-      </section>
+    <section class="section experience-section" id="experience" aria-labelledby="experience-title">
+      <div class="container">
+        <div class="section-topline"><span>04 — EXPERIENCE</span><span>SELECTED CAREER HISTORY</span></div>
+        <div class="section-intro reveal">
+          <h2 id="experience-title">Experience, in context.</h2>
+          <p>Roles, dates, and responsibilities reflect the information available in my current portfolio.</p>
+        </div>
+        <div class="timeline">
+          <article class="timeline-item reveal">
+            <div class="timeline-date"><span>JULY 13 · YEAR NOT CONFIRMED</span><span class="timeline-marker" aria-hidden="true"></span></div>
+            <div class="timeline-detail">
+              <p class="timeline-role">Barangay Administrative &amp; IT Support</p>
+              <ul class="timeline-responsibilities"><li>Managed documents and provided administrative support.</li><li>Supported computers and CCTV systems.</li><li>Assisted with system development.</li></ul>
+            </div>
+          </article>
+          <article class="timeline-item reveal">
+            <div class="timeline-date"><span>MARCH — MAY 2026</span><span class="timeline-marker" aria-hidden="true"></span></div>
+            <div class="timeline-detail">
+              <p class="timeline-role">Real Estate Appointment Setter</p><p class="timeline-company">Freelance</p>
+              <ul class="timeline-responsibilities"><li>Qualified buyer and seller leads through SMS, email, and CRM.</li><li>Scheduled appointments and maintained CRM records and lead pipelines.</li><li>Managed listings, follow-ups, and basic property research.</li></ul>
+            </div>
+          </article>
+          <article class="timeline-item reveal">
+            <div class="timeline-date"><span>OCTOBER 2023 — FEBRUARY 2025</span><span class="timeline-marker" aria-hidden="true"></span></div>
+            <div class="timeline-detail">
+              <p class="timeline-role">Real Estate Data Analyst</p><p class="timeline-company">DC Agency</p>
+              <ul class="timeline-responsibilities"><li>Analyzed land properties and validated research with LandVision, LandID, and DataTree.</li><li>Evaluated zoning, access, and property data.</li><li>Maintained accurate datasets and supported acquisition research.</li></ul>
+            </div>
+          </article>
+        </div>
+        <div class="education-row reveal">
+          <div><p class="eyebrow">EDUCATION</p><h3>Bachelor of Science in Information Technology</h3></div>
+          <div><p>Olivarez College – Parañaque</p><p>2026</p><span>Coursework: programming, databases, networking, web development, and cybersecurity.</span></div>
+        </div>
+      </div>
+    </section>
 
-      <section class="screen module-panel" data-panel="dtr" aria-labelledby="dtr-title" hidden>
-        <div class="module-toolbar"><div><h2 id="dtr-title">Biometric DTR Generator</h2><span class="toolbar-meta">Sample period · October 2026</span></div><div class="header-actions"><button class="demo-button" type="button" data-open-screen="dashboard">← Back to Dashboard</button><button class="demo-button" type="button" data-demo-action>＋ Add sample report</button></div></div>
-        <div class="table-wrap"><table><thead><tr><th>DEMO ID</th><th>DATE</th><th>TIME IN</th><th>TIME OUT</th><th>REVIEW</th></tr></thead><tbody><tr><td>DEMO-EMP-01</td><td>2026-10-01</td><td>08:00</td><td>17:00</td><td><span class="status-pill">MATCHED</span></td></tr><tr><td>DEMO-EMP-02</td><td>2026-10-01</td><td>08:12</td><td>16:58</td><td><span class="status-pill">MATCHED</span></td></tr></tbody></table></div>
-        <div class="module-foot"><p>Names and times are synthetic examples, not attendance records.</p><button class="demo-button" type="button" data-demo-action>Generate sample DTR</button></div>
-      </section>
+    <section class="section contact-section" id="contact" aria-labelledby="contact-title">
+      <div class="container contact-layout reveal">
+        <div><p class="eyebrow">05 — CONTACT</p><h2 id="contact-title">Get in touch.</h2></div>
+        <div class="contact-copy"><p>For opportunities in IT support, automation, systems development, or data work, email me.</p><a class="contact-email" href="mailto:estrellarhobin16@gmail.com">estrellarhobin16@gmail.com <span aria-hidden="true">↗</span></a><p class="contact-location">Bulacan, Philippines</p></div>
+      </div>
+    </section>
+  </main>
 
-      <section class="screen module-panel" data-panel="transcription" aria-labelledby="transcription-title" hidden>
-        <div class="module-toolbar"><div><h2 id="transcription-title">Video Transcription</h2><span class="toolbar-meta">Sample clip · 00:18</span></div><div class="header-actions"><button class="demo-button" type="button" data-open-screen="dashboard">← Back to Dashboard</button><button class="demo-button" type="button" data-show-transcript>Generate sample transcript</button></div></div>
-        <div class="activity-panel"><div class="activity-row"><span>sample_meeting_clip.mp4</span><span class="sample-tag">DEMO MEDIA</span></div><div class="activity-row"><span>Language detection</span><span>English · sample</span></div></div>
-        <div class="transcript-box" id="sample-transcript" hidden>“Welcome to the sample workflow. This demonstration shows how a recording can be transcribed and reviewed before the final text is used.”</div>
-      </section>
+  <footer class="site-footer">
+    <div class="container footer-row"><a class="brand" href="#home">binsyy<span>.</span></a><span>© 2026 Rhobin Estrella</span><a href="#home">Back to top ↑</a></div>
+  </footer>
 
-      <p class="footer-note">Browser demo only. It does not open the Windows application, access local files, or save/export real data.</p>
-    </main>
+  <div class="workflow-dialog" id="workflow-dialog" role="dialog" aria-modal="true" aria-labelledby="workflow-title" aria-describedby="workflow-description" hidden>
+    <div class="workflow-toolbar">
+      <div><p class="eyebrow">INTERACTIVE WORKFLOW · RECONSTRUCTED CONCEPT</p><h2 id="workflow-title">Generic enquiry flow</h2></div>
+      <div class="workflow-controls" aria-label="Workflow viewer controls">
+        <button class="viewer-control" type="button" data-zoom="out" aria-label="Zoom out">−</button>
+        <button class="viewer-control zoom-reset" type="button" data-zoom="reset" aria-label="Reset zoom">100%</button>
+        <button class="viewer-control" type="button" data-zoom="in" aria-label="Zoom in">+</button>
+        <button class="viewer-control viewer-close" type="button" data-close-workflow aria-label="Close workflow viewer">Close <span aria-hidden="true">×</span></button>
+      </div>
+    </div>
+    <div class="workflow-canvas" id="workflow-canvas" tabindex="0" aria-label="Illustrative workflow diagram. Use plus and minus to zoom.">
+      <div class="workflow-diagram" id="workflow-diagram">
+        <div class="workflow-node"><span>01 / ENTRY</span><b>New enquiry</b><small>Lead arrives</small></div>
+        <span class="workflow-arrow" aria-hidden="true">→</span>
+        <div class="workflow-node"><span>02 / REVIEW</span><b>Qualify</b><small>Review lead details</small></div>
+        <span class="workflow-arrow workflow-arrow-dashed" aria-hidden="true">⇢</span>
+        <div class="workflow-node"><span>03 / FOLLOW-UP</span><b>CRM activity</b><small>Record and follow up</small></div>
+        <span class="workflow-arrow" aria-hidden="true">→</span>
+        <div class="workflow-node workflow-node-accent"><span>04 / OUTCOME</span><b>Appointment</b><small>Schedule when appropriate</small></div>
+      </div>
+      <div class="workflow-watermark" aria-hidden="true"><span>BINSYY · PORTFOLIO CONCEPT</span><span>BINSYY · PORTFOLIO CONCEPT</span><span>BINSYY · PORTFOLIO CONCEPT</span><span>BINSYY · PORTFOLIO CONCEPT</span><span>BINSYY · PORTFOLIO CONCEPT</span><span>BINSYY · PORTFOLIO CONCEPT</span></div>
+      <p class="workflow-disclaimer" id="workflow-description">Generic portfolio demonstration only. This is not a client workflow; no client names, records, or operational rules are shown.</p>
+    </div>
   </div>
-  <div class="toast" id="demo-toast" role="status" aria-live="polite" hidden></div>
-  <script>
-    (() => {
-      const navItems = Array.from(document.querySelectorAll(".nav-item"));
-      const panels = Array.from(document.querySelectorAll("[data-panel]"));
-      const pageTitle = document.querySelector("#page-title");
-      const pageDescription = document.querySelector("#page-description");
-      const toast = document.querySelector("#demo-toast");
-      const searchInput = document.querySelector("#module-search");
-      const moduleCards = Array.from(document.querySelectorAll(".module-card"));
-      let toastTimer;
-
-      function openScreen(screenName) {
-        const selected = navItems.find((item) => item.dataset.screen === screenName);
-        const panel = panels.find((item) => item.dataset.panel === screenName);
-        if (!selected || !panel) return;
-
-        navItems.forEach((item) => {
-          const active = item === selected;
-          item.setAttribute("aria-current", String(active ? "page" : "false"));
-        });
-        panels.forEach((item) => {
-          item.hidden = item !== panel;
-        });
-        pageTitle.textContent = selected.dataset.title;
-        pageDescription.textContent = selected.dataset.description;
-      }
-
-      function showDemoNotice(message) {
-        toast.textContent = message;
-        toast.hidden = false;
-        window.clearTimeout(toastTimer);
-        toastTimer = window.setTimeout(() => {
-          toast.hidden = true;
-        }, 3200);
-      }
-
-      navItems.forEach((item) => {
-        item.addEventListener("click", () => openScreen(item.dataset.screen));
-      });
-      document.querySelectorAll("[data-open-screen]").forEach((button) => {
-        button.addEventListener("click", () => openScreen(button.dataset.openScreen));
-      });
-      document.querySelectorAll("[data-demo-action]").forEach((button) => {
-        button.addEventListener("click", () => {
-          showDemoNotice("Demo only — no files are read, changed, or exported.");
-        });
-      });
-      document.querySelector("[data-browser-back]").addEventListener("click", () => {
-        if (window.history.length > 1) {
-          window.history.back();
-          return;
-        }
-        showDemoNotice("No previous page is available. Use your browser's Back button.");
-      });
-      document.querySelector("[data-notifications]").addEventListener("click", () => {
-        showDemoNotice("No new notifications.");
-      });
-      searchInput.addEventListener("input", () => {
-        const query = searchInput.value.trim().toLocaleLowerCase();
-        if (query && !document.querySelector('[data-panel="dashboard"]').hidden) {
-          moduleCards.forEach((card) => {
-            card.hidden = !card.textContent.toLocaleLowerCase().includes(query);
-          });
-        } else if (query) {
-          openScreen("dashboard");
-          moduleCards.forEach((card) => {
-            card.hidden = !card.textContent.toLocaleLowerCase().includes(query);
-          });
-        } else {
-          moduleCards.forEach((card) => {
-            card.hidden = false;
-          });
-        }
-      });
-      document.querySelector("[data-show-transcript]").addEventListener("click", () => {
-        document.querySelector("#sample-transcript").hidden = false;
-        showDemoNotice("Sample transcript shown — no recording was processed.");
-      });
-    })();
-  </script>
+  <script src="portfolio.js" defer></script>
 </body>
 </html>

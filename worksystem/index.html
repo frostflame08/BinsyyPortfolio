@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090B14">
+  <meta name="description" content="Interactive browser demo of the BINSYY Worksystem using sample data only.">
+  <title>BINSYY Worksystem · Browser Demo</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #090B14;
+      --sidebar: #0D1020;
+      --surface: #111525;
+      --surface-alt: #181C2D;
+      --text: #F4F2FA;
+      --muted: #9BA3B8;
+      --faint: #7F879E;
+      --primary: #A855F7;
+      --primary-hover: #C084FC;
+      --gold: #F59A55;
+      --border: #292D43;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { min-width: 320px; min-height: 100vh; margin: 0; overflow-x: hidden; background: var(--background); color: var(--text); line-height: 1.5; }
+    button, a { font: inherit; }
+    a { color: inherit; }
+    button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--primary-hover); outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    .app-layout { display: grid; min-height: 100vh; grid-template-columns: clamp(190px, 18.5vw, 280px) minmax(0, 1fr); }
+    .sidebar { display: flex; min-height: 100vh; flex-direction: column; padding: 1rem 0.75rem; background: var(--sidebar); border-right: 1px solid var(--border); }
+    .brand { display: flex; align-items: center; gap: 0.6rem; margin: 0 0.15rem 1.7rem; color: var(--text); text-decoration: none; }
+    .brand-mark { display: grid; width: 34px; height: 36px; place-items: center; color: var(--primary-hover); font-size: 1.35rem; font-weight: 700; }
+    .brand-name { font-size: 0.78rem; font-weight: 700; }
+    .brand-name small { display: block; color: var(--primary-hover); font-size: 0.52rem; letter-spacing: 0.1em; }
+    .sidebar-heading { padding: 0 0.55rem 0.45rem; color: var(--faint); font-size: 0.58rem; font-weight: 700; letter-spacing: 0.12em; }
+    .nav-list { display: grid; gap: 0.18rem; }
+    .nav-item { display: grid; width: 100%; min-height: 35px; grid-template-columns: 1.8rem 1fr; align-items: center; gap: 0.5rem; padding: 0.45rem 0.65rem; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #C1C6D4; cursor: pointer; font-size: 0.7rem; text-align: left; transition: background 150ms ease, color 150ms ease; }
+    .nav-item:hover { background: #1D1E30; color: #FFFFFF; }
+    .nav-item[aria-current="page"] { border-color: #532F80; background: linear-gradient(105deg, #7730CA, #412169); color: #F2E5FF; font-weight: 700; }
+    .nav-icon { color: #A8B0C4; font-size: 0.9rem; text-align: center; }
+    .nav-item[aria-current="page"] .nav-icon { color: #F2E5FF; }
+    .sidebar-footer { display: grid; gap: 0.18rem; margin-top: auto; padding-top: 0.7rem; border-top: 1px solid #2D3044; }
+    .sidebar-footer button { padding: 0.45rem 0.65rem; border: 0; background: transparent; color: #A8B0C4; font-size: 0.68rem; text-align: left; }
+    .sidebar-footer button:disabled { opacity: 0.8; }
+    main { min-width: 0; padding: clamp(1rem, 2.2vw, 2rem); }
+    .page-heading { display: flex; min-height: 78px; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.7rem; padding: 0.85rem 1rem; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); }
+    .eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; color: var(--primary-hover); font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em; }
+    .privacy-chip { padding: 0.2rem 0.4rem; border: 1px solid var(--border); color: var(--muted); font-size: 0.52rem; letter-spacing: 0.04em; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin: 0.25rem 0 0.1rem; font-size: clamp(1.1rem, 1.6vw, 1.35rem); font-weight: 700; line-height: 1.25; }
+    .page-description { max-width: 650px; margin: 0; color: var(--muted); font-size: 0.72rem; }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.5rem; }
+    .back-link { min-height: 36px; padding: 0.45rem 0.7rem; border: 1px solid #65428B; border-radius: 4px; background: #34204D; color: var(--primary-hover); cursor: pointer; font-size: 0.67rem; font-weight: 700; white-space: nowrap; }
+    .back-link:hover { background: #563078; color: #FFFFFF; }
+    .search-box { display: flex; min-height: 36px; align-items: center; gap: 0.35rem; padding: 0 0.55rem; border: 1px solid var(--border); border-radius: 4px; background: var(--surface-alt); color: var(--muted); }
+    .search-box input { width: clamp(130px, 16vw, 240px); border: 0; outline: 0; background: transparent; color: var(--text); font-size: 0.7rem; }
+    .profile-mark { display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid #8B55B7; border-radius: 50%; background: #583277; color: #FFFFFF; font-size: 0.78rem; font-weight: 700; }
+    .hero-panel { display: grid; min-height: clamp(110px, 18vw, 220px); place-items: center; overflow: hidden; padding: 1rem; border-radius: 14px; background: var(--surface); color: var(--muted); font-size: clamp(1rem, 2vw, 1.5rem); font-weight: 700; letter-spacing: 0.08em; }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 1rem 0 0.6rem; }
+    .section-heading h2 { margin: 0; font-size: 0.92rem; font-weight: 700; }
+    .section-heading span { color: var(--muted); font-size: 0.58rem; letter-spacing: 0.07em; }
+    .module-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); gap: 0.65rem; }
+    .module-card { display: grid; min-height: 130px; grid-template-columns: 4.2rem minmax(0, 1fr); align-items: center; gap: 0.75rem; padding: 0.8rem; border: 1px solid rgba(255,255,255,0.08); border-radius: 5px; background: linear-gradient(120deg, var(--card-start), var(--card-end)); cursor: pointer; transition: filter 150ms ease, transform 150ms ease; }
+    .module-card:hover { filter: brightness(1.16); transform: translateY(-2px); }
+    .module-card[data-module="folder"] { --card-start: #28143B; --card-end: #381B4C; --card-accent: #B66BFF; }
+    .module-card[data-module="excel"] { --card-start: #12333A; --card-end: #1B3B40; --card-accent: #41E0A7; }
+    .module-card[data-module="files"] { --card-start: #281438; --card-end: #481A46; --card-accent: #D06BFF; }
+    .module-card[data-module="transcription"] { --card-start: #281346; --card-end: #481F5A; --card-accent: #D469FF; }
+    .module-card[data-module="dtr"] { --card-start: #432519; --card-end: #3B2038; --card-accent: #F2A64F; }
+    .module-icon { display: grid; width: 3.8rem; height: 3.8rem; place-items: center; border: 1px solid color-mix(in srgb, var(--card-accent), transparent 35%); border-radius: 50%; background: color-mix(in srgb, var(--card-accent), transparent 87%); color: #F8F5FF; font-size: 1.15rem; font-weight: 700; }
+    .module-card h3 { margin: 0 0 0.3rem; color: #F8F5FF; font-size: 0.82rem; font-weight: 700; }
+    .module-card p { margin: 0; color: #C6C4D3; font-size: 0.67rem; line-height: 1.45; }
+    .open-module { grid-column: 2; justify-self: start; margin-top: 0.15rem; padding: 0; border: 0; background: transparent; color: var(--gold); cursor: pointer; font-size: 0.62rem; font-weight: 700; }
+    .open-module:hover { color: #FFD09B; }
+    .module-panel { padding: 1rem; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); }
+    .module-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--border); }
+    .module-toolbar h2 { margin: 0; font-size: 1rem; font-weight: 700; }
+    .toolbar-meta { color: var(--muted); font-size: 0.65rem; }
+    .demo-button { display: inline-flex; min-height: 34px; align-items: center; justify-content: center; gap: 0.45rem; padding: 0.45rem 0.7rem; border: 1px solid #65428B; border-radius: 4px; background: #34204D; color: var(--primary-hover); cursor: pointer; font-size: 0.66rem; font-weight: 700; }
+    .demo-button:hover { background: #563078; color: #FFFFFF; }
+    .table-wrap { overflow-x: auto; margin-top: 0.8rem; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: 0.65rem 0.7rem; border-bottom: 1px solid var(--border); font-size: 0.68rem; white-space: nowrap; }
+    th { background: var(--surface-alt); color: var(--muted); font-size: 0.58rem; font-weight: 700; letter-spacing: 0.06em; }
+    td { color: #DCD7E8; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .status-pill { display: inline-flex; padding: 0.18rem 0.4rem; border: 1px solid rgba(35,191,161,0.35); color: #58D6A4; font-size: 0.56rem; }
+    .module-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.7rem; margin-top: 0.8rem; }
+    .module-foot p { margin: 0; color: var(--muted); font-size: 0.64rem; }
+    .activity-panel { margin-top: 0.8rem; padding: 0.9rem; border: 1px solid var(--border); background: var(--surface-alt); }
+    .activity-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; color: #DCD7E8; font-size: 0.68rem; }
+    .activity-row + .activity-row { margin-top: 0.55rem; padding-top: 0.55rem; border-top: 1px solid var(--border); }
+    .sample-tag { color: var(--primary-hover); font-size: 0.58rem; font-weight: 700; letter-spacing: 0.06em; }
+    .transcript-box { margin-top: 0.8rem; padding: 0.9rem; border-left: 2px solid var(--primary); background: var(--surface-alt); color: #DCD7E8; font-size: 0.74rem; line-height: 1.7; }
+    .toast { position: fixed; right: 1rem; bottom: 1rem; z-index: 5; max-width: min(420px, calc(100vw - 2rem)); padding: 0.75rem 0.9rem; border: 1px solid var(--primary); border-radius: 4px; background: var(--surface); color: var(--text); font-size: 0.72rem; }
+    .footer-note { margin-top: 1rem; color: var(--faint); font-size: 0.61rem; text-align: center; }
+
+    @media (max-width: 900px) {
+      .app-layout { grid-template-columns: 1fr; }
+      .sidebar { min-height: 0; padding: 0.55rem; border-right: 0; border-bottom: 1px solid var(--border); }
+      .brand { margin: 0 0.2rem 0.5rem; }
+      .sidebar-heading, .sidebar-footer { display: none; }
+      .nav-list { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.2rem; }
+      .nav-item { min-height: 38px; gap: 0.35rem; padding: 0.35rem 0.5rem; }
+      main { padding: 1rem; }
+    }
+    @media (max-width: 560px) {
+      .page-heading { align-items: flex-start; flex-direction: column; }
+      .header-actions { width: 100%; justify-content: flex-start; }
+      .search-box { flex: 1; }
+      .search-box input { width: 100%; }
+      .module-grid { grid-template-columns: 1fr; }
+      .module-card { min-height: 112px; }
+      main { padding: 0.7rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <a class="brand" href="#main" aria-label="BINSYY Worksystem dashboard">
+        <span class="brand-mark" aria-hidden="true">B</span>
+        <span class="brand-name">BINSYY<small>WORKSYSTEM</small></span>
+      </a>
+      <div class="sidebar-heading">WORKSPACE</div>
+      <nav class="nav-list" aria-label="Worksystem modules">
+        <button class="nav-item" type="button" data-screen="dashboard" data-title="Welcome back, Binsyy! 👋" data-description="Your all-in-one productivity toolkit" aria-current="page"><span class="nav-icon" aria-hidden="true">⌂</span><span>Dashboard</span></button>
+        <button class="nav-item" type="button" data-screen="renamer" data-title="Folder Rename" data-description="Bulk rename files and folders using Excel data." aria-current="false"><span class="nav-icon" aria-hidden="true">▣</span><span>Folder Rename</span></button>
+        <button class="nav-item" type="button" data-screen="extractor" data-title="PDF to Excel" data-description="Extract document data from PDF to Excel." aria-current="false"><span class="nav-icon" aria-hidden="true">▤</span><span>PDF to Excel</span></button>
+        <button class="nav-item" type="button" data-screen="files" data-title="My Files" data-description="Manage and organize your file library." aria-current="false"><span class="nav-icon" aria-hidden="true">▱</span><span>My Files</span></button>
+        <button class="nav-item" type="button" data-screen="transcription" data-title="Video Transcription" data-description="Transcribe video and audio files." aria-current="false"><span class="nav-icon" aria-hidden="true">▶</span><span>Video Transcription</span></button>
+        <button class="nav-item" type="button" data-screen="dtr" data-title="Biometric DTR" data-description="Process biometric records and generate DTR (CS Form 48)." aria-current="false"><span class="nav-icon" aria-hidden="true">◉</span><span>Biometric DTR</span></button>
+      </nav>
+      <div class="sidebar-footer">
+        <button type="button" disabled>⚙ &nbsp; Settings</button>
+        <button type="button" disabled>ⓘ &nbsp; About</button>
+      </div>
+    </aside>
+
+    <main id="main">
+      <header class="page-heading">
+        <div>
+          <div class="eyebrow"><span>WORKSPACE</span><span class="privacy-chip">SAMPLE DATA · NO FILE PROCESSING</span></div>
+          <h1 id="page-title">Welcome back, Binsyy! 👋</h1>
+          <p class="page-description" id="page-description">Your all-in-one productivity toolkit</p>
+        </div>
+        <div class="header-actions">
+          <button class="back-link" type="button" data-browser-back>← Back</button>
+          <label class="search-box" aria-label="Search modules">
+            <span aria-hidden="true">⌕</span>
+            <input id="module-search" type="search" placeholder="Search modules, files, or tools..." autocomplete="off">
+          </label>
+          <button class="back-link" type="button" data-notifications aria-label="Notifications">♢</button>
+          <span class="profile-mark" aria-label="BINSYY profile">B</span>
+        </div>
+      </header>
+
+      <section class="screen" data-panel="dashboard" aria-labelledby="overview-title">
+        <div class="hero-panel" aria-label="Worksystem banner">BINSYY WORKSYSTEM</div>
+        <div class="section-heading"><h2 id="overview-title">Worksystem Modules</h2><span>SELECT A MODULE</span></div>
+        <div class="module-grid">
+          <article class="module-card" data-module="folder"><span class="module-icon">▣</span><div><h3>Folder Rename</h3><p>Bulk rename files and folders using Excel data.</p><button class="open-module" type="button" data-open-screen="renamer">Open Folder Rename →</button></div></article>
+          <article class="module-card" data-module="excel"><span class="module-icon">▤</span><div><h3>PDF to Excel</h3><p>Extract document data from PDF to Excel.</p><button class="open-module" type="button" data-open-screen="extractor">Open PDF to Excel →</button></div></article>
+          <article class="module-card" data-module="files"><span class="module-icon">▱</span><div><h3>My Files</h3><p>Manage and organize your file library.</p><button class="open-module" type="button" data-open-screen="files">Open My Files →</button></div></article>
+          <article class="module-card" data-module="transcription"><span class="module-icon">▶</span><div><h3>Video Transcription</h3><p>Transcribe video and audio files.</p><button class="open-module" type="button" data-open-screen="transcription">Open Video Transcription →</button></div></article>
+          <article class="module-card" data-module="dtr"><span class="module-icon">◉</span><div><h3>Biometric DTR</h3><p>Process biometric records and generate DTR.</p><button class="open-module" type="button" data-open-screen="dtr">Open DTR Generator →</button></div></article>
+        </div>
+      </section>
+
+      <section class="screen module-panel" data-panel="renamer" aria-labelledby="renamer-title" hidden>
+        <div class="module-toolbar"><div><h2 id="renamer-title">Folder Rename</h2><span class="toolbar-meta">2 sample files · no documents loaded</span></div><div class="header-actions"><button class="demo-button" type="button" data-open-screen="dashboard">← Back to Dashboard</button><button class="demo-button" type="button" data-demo-action>＋ Use sample batch</button></div></div>
+        <div class="table-wrap"><table><thead><tr><th>SAMPLE FILE</th><th>EXTRACTED TITLE</th><th>BEST MATCH</th><th>STATUS</th></tr></thead><tbody><tr><td>resolution_demo_001.pdf</td><td>Community Hall Repair</td><td>Resolution Demo 001</td><td><span class="status-pill">REVIEW</span></td></tr><tr><td>resolution_demo_002.pdf</td><td>Road Safety Request</td><td>Resolution Demo 002</td><td><span class="status-pill">REVIEW</span></td></tr></tbody></table></div>
+        <div class="module-foot"><p>Review each proposed match before confirming a rename.</p><button class="demo-button" type="button" data-demo-action>Confirm sample rename</button></div>
+      </section>
+
+      <section class="screen module-panel" data-panel="extractor" aria-labelledby="extractor-title" hidden>
+        <div class="module-toolbar"><div><h2 id="extractor-title">PDF to Excel</h2><span class="toolbar-meta">3 synthetic records · 1 item needs review</span></div><div class="header-actions"><button class="demo-button" type="button" data-open-screen="dashboard">← Back to Dashboard</button><button class="demo-button" type="button" data-demo-action>＋ Add sample PDFs</button></div></div>
+        <div class="table-wrap"><table><thead><tr><th>DOCUMENT</th><th>REFERENCE</th><th>DATE</th><th>CHECK</th></tr></thead><tbody><tr><td>sample_document_01.pdf</td><td>DEMO-001</td><td>2026-01-12</td><td><span class="status-pill">READY</span></td></tr><tr><td>sample_document_02.pdf</td><td>DEMO-002</td><td>2026-02-08</td><td><span class="status-pill">REVIEW</span></td></tr><tr><td>sample_document_03.pdf</td><td>DEMO-003</td><td>2026-03-15</td><td><span class="status-pill">READY</span></td></tr></tbody></table></div>
+        <div class="module-foot"><p>Rows shown here are invented for this demo.</p><button class="demo-button" type="button" data-demo-action>Export sample workbook</button></div>
+      </section>
+
+      <section class="screen module-panel" data-panel="files" aria-labelledby="files-title" hidden>
+        <div class="module-toolbar"><div><h2 id="files-title">My Files</h2><span class="toolbar-meta">Sample library · no local files loaded</span></div><div class="header-actions"><button class="demo-button" type="button" data-open-screen="dashboard">← Back to Dashboard</button><button class="demo-button" type="button" data-demo-action>＋ Add sample file</button></div></div>
+        <div class="table-wrap"><table><thead><tr><th>FILE NAME</th><th>TYPE</th><th>LOCATION</th><th>STATUS</th></tr></thead><tbody><tr><td>sample_document_01.pdf</td><td>PDF</td><td>My Files</td><td><span class="status-pill">SAMPLE</span></td></tr><tr><td>sample_report.xlsx</td><td>Excel workbook</td><td>My Files / Excel Files</td><td><span class="status-pill">SAMPLE</span></td></tr></tbody></table></div>
+        <div class="module-foot"><p>Files shown are examples only; the browser demo cannot access your computer.</p></div>
+      </section>
+
+      <section class="screen module-panel" data-panel="dtr" aria-labelledby="dtr-title" hidden>
+        <div class="module-toolbar"><div><h2 id="dtr-title">Biometric DTR Generator</h2><span class="toolbar-meta">Sample period · October 2026</span></div><div class="header-actions"><button class="demo-button" type="button" data-open-screen="dashboard">← Back to Dashboard</button><button class="demo-button" type="button" data-demo-action>＋ Add sample report</button></div></div>
+        <div class="table-wrap"><table><thead><tr><th>DEMO ID</th><th>DATE</th><th>TIME IN</th><th>TIME OUT</th><th>REVIEW</th></tr></thead><tbody><tr><td>DEMO-EMP-01</td><td>2026-10-01</td><td>08:00</td><td>17:00</td><td><span class="status-pill">MATCHED</span></td></tr><tr><td>DEMO-EMP-02</td><td>2026-10-01</td><td>08:12</td><td>16:58</td><td><span class="status-pill">MATCHED</span></td></tr></tbody></table></div>
+        <div class="module-foot"><p>Names and times are synthetic examples, not attendance records.</p><button class="demo-button" type="button" data-demo-action>Generate sample DTR</button></div>
+      </section>
+
+      <section class="screen module-panel" data-panel="transcription" aria-labelledby="transcription-title" hidden>
+        <div class="module-toolbar"><div><h2 id="transcription-title">Video Transcription</h2><span class="toolbar-meta">Sample clip · 00:18</span></div><div class="header-actions"><button class="demo-button" type="button" data-open-screen="dashboard">← Back to Dashboard</button><button class="demo-button" type="button" data-show-transcript>Generate sample transcript</button></div></div>
+        <div class="activity-panel"><div class="activity-row"><span>sample_meeting_clip.mp4</span><span class="sample-tag">DEMO MEDIA</span></div><div class="activity-row"><span>Language detection</span><span>English · sample</span></div></div>
+        <div class="transcript-box" id="sample-transcript" hidden>“Welcome to the sample workflow. This demonstration shows how a recording can be transcribed and reviewed before the final text is used.”</div>
+      </section>
+
+      <p class="footer-note">Browser demo only. It does not open the Windows application, access local files, or save/export real data.</p>
+    </main>
+  </div>
+  <div class="toast" id="demo-toast" role="status" aria-live="polite" hidden></div>
+  <script>
+    (() => {
+      const navItems = Array.from(document.querySelectorAll(".nav-item"));
+      const panels = Array.from(document.querySelectorAll("[data-panel]"));
+      const pageTitle = document.querySelector("#page-title");
+      const pageDescription = document.querySelector("#page-description");
+      const toast = document.querySelector("#demo-toast");
+      const searchInput = document.querySelector("#module-search");
+      const moduleCards = Array.from(document.querySelectorAll(".module-card"));
+      let toastTimer;
+
+      function openScreen(screenName) {
+        const selected = navItems.find((item) => item.dataset.screen === screenName);
+        const panel = panels.find((item) => item.dataset.panel === screenName);
+        if (!selected || !panel) return;
+
+        navItems.forEach((item) => {
+          const active = item === selected;
+          item.setAttribute("aria-current", String(active ? "page" : "false"));
+        });
+        panels.forEach((item) => {
+          item.hidden = item !== panel;
+        });
+        pageTitle.textContent = selected.dataset.title;
+        pageDescription.textContent = selected.dataset.description;
+      }
+
+      function showDemoNotice(message) {
+        toast.textContent = message;
+        toast.hidden = false;
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => {
+          toast.hidden = true;
+        }, 3200);
+      }
+
+      navItems.forEach((item) => {
+        item.addEventListener("click", () => openScreen(item.dataset.screen));
+      });
+      document.querySelectorAll("[data-open-screen]").forEach((button) => {
+        button.addEventListener("click", () => openScreen(button.dataset.openScreen));
+      });
+      document.querySelectorAll("[data-demo-action]").forEach((button) => {
+        button.addEventListener("click", () => {
+          showDemoNotice("Demo only — no files are read, changed, or exported.");
+        });
+      });
+      document.querySelector("[data-browser-back]").addEventListener("click", () => {
+        if (window.history.length > 1) {
+          window.history.back();
+          return;
+        }
+        showDemoNotice("No previous page is available. Use your browser's Back button.");
+      });
+      document.querySelector("[data-notifications]").addEventListener("click", () => {
+        showDemoNotice("No new notifications.");
+      });
+      searchInput.addEventListener("input", () => {
+        const query = searchInput.value.trim().toLocaleLowerCase();
+        if (query && !document.querySelector('[data-panel="dashboard"]').hidden) {
+          moduleCards.forEach((card) => {
+            card.hidden = !card.textContent.toLocaleLowerCase().includes(query);
+          });
+        } else if (query) {
+          openScreen("dashboard");
+          moduleCards.forEach((card) => {
+            card.hidden = !card.textContent.toLocaleLowerCase().includes(query);
+          });
+        } else {
+          moduleCards.forEach((card) => {
+            card.hidden = false;
+          });
+        }
+      });
+      document.querySelector("[data-show-transcript]").addEventListener("click", () => {
+        document.querySelector("#sample-transcript").hidden = false;
+        showDemoNotice("Sample transcript shown — no recording was processed.");
+      });
+    })();
+  </script>
+</body>
+</html>
