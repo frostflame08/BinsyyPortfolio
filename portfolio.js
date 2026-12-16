@@ -97,6 +97,9 @@
 
   const portfolioAssembly = document.querySelector(".visual-portfolio[data-letter-assembly]");
   const portfolioAssemblyMotionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const portfolioAssemblyMotionDuration = 8000;
+  const portfolioAssemblyPauseDuration = 2000;
+  const portfolioAssemblyCycleDuration = portfolioAssemblyMotionDuration + portfolioAssemblyPauseDuration;
   let portfolioAssemblyPieces = [];
   let portfolioAssemblyAnimations = [];
   let portfolioAssemblyObserver;
@@ -159,41 +162,40 @@
     const rotateY = randomSigned(38);
     const rotateZ = randomSigned(70);
     const scale = 0.92 + random() * 0.16;
+    const nearDistance = 0.265 + random() * 0.03;
     const scatter = `perspective(900px) translate3d(${x}px, ${y}px, ${z}px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) rotateZ(${rotateZ}deg) scale(${scale})`;
-    const near = `perspective(900px) translate3d(${x * 0.4}px, ${y * 0.4}px, ${z * 0.4}px) rotateX(${rotateX * 0.3}deg) rotateY(${rotateY * 0.3}deg) rotateZ(${rotateZ * 0.3}deg) scale(${1 + (scale - 1) * 0.3})`;
-    const settleOffset = 0.04 + random() * 0.09;
-    const connectOffset = 0.315 + random() * 0.035;
-    const disassembleOffset = 0.69 + random() * 0.035;
+    const near = `perspective(900px) translate3d(${x * nearDistance}px, ${y * nearDistance}px, ${z * nearDistance}px) rotateX(${rotateX * nearDistance}deg) rotateY(${rotateY * nearDistance}deg) rotateZ(${rotateZ * nearDistance}deg) scale(${1 + (scale - 1) * nearDistance})`;
 
     return [
-      { offset: 0, transform: scatter },
-      { offset: settleOffset, transform: scatter },
-      { offset: 0.3125, transform: near, easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
-      { offset: connectOffset, transform: near },
-      { offset: 0.4375, transform: "none", easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
-      { offset: disassembleOffset, transform: "none" },
-      { offset: 1, transform: scatter, easing: "cubic-bezier(0.4, 0, 0.8, 0.2)" }
+      { offset: 0, transform: scatter, easing: "ease-in" },
+      { offset: 2500 / portfolioAssemblyCycleDuration, transform: near, easing: "ease-out" },
+      { offset: 3500 / portfolioAssemblyCycleDuration, transform: "none", easing: "ease-in-out" },
+      { offset: portfolioAssemblyMotionDuration / portfolioAssemblyCycleDuration, transform: scatter },
+      { offset: 1, transform: scatter }
     ];
   }
 
   function schedulePortfolioAssemblyGlow(cycleStartTime) {
-    const elapsed = (performance.now() - cycleStartTime) % 8000;
+    const elapsed = (performance.now() - cycleStartTime) % portfolioAssemblyCycleDuration;
     if (elapsed < 3500) {
       portfolioAssemblyGlowTimer = window.setTimeout(() => {
         portfolioAssembly.classList.add("is-assembled-glow");
         schedulePortfolioAssemblyGlow(cycleStartTime);
       }, 3500 - elapsed);
-    } else if (elapsed < 5500) {
+    } else if (elapsed < 3900) {
       portfolioAssembly.classList.add("is-assembled-glow");
       portfolioAssemblyGlowTimer = window.setTimeout(() => {
         portfolioAssembly.classList.remove("is-assembled-glow");
         schedulePortfolioAssemblyGlow(cycleStartTime);
-      }, 5500 - elapsed);
+      }, 3900 - elapsed);
     } else {
       portfolioAssembly.classList.remove("is-assembled-glow");
+      const nextBoundary = elapsed < portfolioAssemblyMotionDuration
+        ? portfolioAssemblyMotionDuration
+        : portfolioAssemblyCycleDuration;
       portfolioAssemblyGlowTimer = window.setTimeout(() => {
         schedulePortfolioAssemblyGlow(cycleStartTime);
-      }, 8000 - elapsed);
+      }, nextBoundary - elapsed);
     }
   }
 
@@ -205,7 +207,7 @@
     const cycleStartTime = performance.now();
     portfolioAssemblyPieces.forEach((piece, index) => {
       portfolioAssemblyAnimations.push(piece.animate(createPortfolioAssemblyFrames(index, bounds.width, bounds.height), {
-        duration: 8000,
+        duration: portfolioAssemblyCycleDuration,
         iterations: Infinity,
         fill: "both",
         easing: "linear"
