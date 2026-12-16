@@ -148,8 +148,12 @@
       return seed / 4294967296;
     };
     const randomSigned = (limit) => (random() * 2 - 1) * limit;
-    const x = randomSigned(Math.min(75, Math.max(28, width * 0.13)));
-    const y = randomSigned(Math.min(50, Math.max(24, height * 0.16)));
+    const horizontalReach = Math.min(75, Math.max(28, width * 0.13));
+    const verticalReach = Math.min(50, Math.max(24, height * 0.16));
+    const direction = index * 2.399963229728653 + randomSigned(0.18);
+    const distance = 0.58 + random() * 0.42;
+    const x = Math.cos(direction) * horizontalReach * distance;
+    const y = Math.sin(direction) * verticalReach * distance;
     const z = randomSigned(45);
     const rotateX = randomSigned(38);
     const rotateY = randomSigned(38);
