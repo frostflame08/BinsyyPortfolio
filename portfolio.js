@@ -33,6 +33,7 @@
   const systemPreviewButtons = Array.from(document.querySelectorAll(".system-preview-tab"));
   const systemPreviewPanels = Array.from(document.querySelectorAll(".system-preview-panel"));
   const cinematicMotionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const cinematicTimers = new WeakMap();
   let cinematicAnimationEnabled = false;
   if ("IntersectionObserver" in window && !cinematicMotionPreference.matches) {
     cinematicAnimationEnabled = true;
@@ -40,7 +41,7 @@
     const cinematicObserver = new IntersectionObserver((entries, currentObserver) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
-          entry.target.classList.add("is-playing");
+          replayCinematicFlow(entry.target);
           currentObserver.unobserve(entry.target);
         }
       });
@@ -48,11 +49,24 @@
     document.querySelectorAll("[data-cinematic-flow]").forEach((flow) => cinematicObserver.observe(flow));
   }
 
+  function stopCinematicFlow(flow) {
+    const timer = cinematicTimers.get(flow);
+    if (timer !== undefined) {
+      window.clearInterval(timer);
+      cinematicTimers.delete(flow);
+    }
+  }
+
   function replayCinematicFlow(flow) {
     if (!cinematicAnimationEnabled) return;
-    flow.classList.remove("is-playing");
-    void flow.offsetWidth;
-    flow.classList.add("is-playing");
+    stopCinematicFlow(flow);
+    const play = () => {
+      flow.classList.remove("is-playing");
+      void flow.offsetWidth;
+      flow.classList.add("is-playing");
+    };
+    play();
+    cinematicTimers.set(flow, window.setInterval(play, 5000));
   }
 
   systemPreviewButtons.forEach((button) => {
@@ -69,6 +83,7 @@
       });
       systemPreviewPanels.forEach((item) => {
         item.hidden = item !== panel;
+        if (item !== panel) stopCinematicFlow(item);
       });
       replayCinematicFlow(panel);
     });
