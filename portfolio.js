@@ -52,7 +52,7 @@
   function stopCinematicFlow(flow) {
     const timer = cinematicTimers.get(flow);
     if (timer !== undefined) {
-      window.clearInterval(timer);
+      window.clearTimeout(timer);
       cinematicTimers.delete(flow);
     }
   }
@@ -64,9 +64,15 @@
       flow.classList.remove("is-playing");
       void flow.offsetWidth;
       flow.classList.add("is-playing");
+      const animationDuration = flow.getAnimations({ subtree: true }).reduce((latestEnd, animation) => {
+        const effect = animation.effect;
+        if (!effect) return latestEnd;
+        const endTime = effect.getComputedTiming().endTime;
+        return Number.isFinite(endTime) ? Math.max(latestEnd, endTime) : latestEnd;
+      }, 0);
+      cinematicTimers.set(flow, window.setTimeout(play, animationDuration + 5000));
     };
     play();
-    cinematicTimers.set(flow, window.setInterval(play, 5000));
   }
 
   systemPreviewButtons.forEach((button) => {
