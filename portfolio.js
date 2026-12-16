@@ -95,6 +95,141 @@
     });
   });
 
+  const portfolioAssembly = document.querySelector(".visual-portfolio[data-letter-assembly]");
+  const portfolioAssemblyMotionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let portfolioAssemblyPieces = [];
+  let portfolioAssemblyAnimations = [];
+  let portfolioAssemblyObserver;
+  let portfolioAssemblyVisible = false;
+  let portfolioAssemblyPrepared = false;
+  let portfolioAssemblyResizeTimer;
+
+  function splitPortfolioAssemblyLetters(root) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const textNodes = [];
+    while (walker.nextNode()) {
+      if (walker.currentNode.nodeValue.trim()) textNodes.push(walker.currentNode);
+    }
+
+    textNodes.forEach((textNode) => {
+      const fragment = document.createDocumentFragment();
+      Array.from(textNode.nodeValue).forEach((character) => {
+        if (/\s/u.test(character)) {
+          fragment.append(document.createTextNode(character));
+          return;
+        }
+
+        const letter = document.createElement("span");
+        letter.className = "portfolio-assembly-letter";
+        letter.textContent = character;
+        fragment.append(letter);
+      });
+      textNode.replaceWith(fragment);
+    });
+
+    return Array.from(root.querySelectorAll(".portfolio-assembly-letter"));
+  }
+
+  function stopPortfolioAssembly() {
+    portfolioAssemblyAnimations.forEach((animation) => animation.cancel());
+    portfolioAssemblyAnimations = [];
+    portfolioAssembly.classList.remove("is-assembling");
+  }
+
+  function createPortfolioAssemblyFrames(index, width, height) {
+    let seed = (index + 1) * 2654435761 >>> 0;
+    const random = () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    const randomSigned = (limit) => (random() * 2 - 1) * limit;
+    const x = randomSigned(Math.min(115, Math.max(40, width * 0.2)));
+    const y = randomSigned(Math.min(75, Math.max(34, height * 0.22)));
+    const z = randomSigned(85);
+    const rotateX = randomSigned(75);
+    const rotateY = randomSigned(75);
+    const rotateZ = randomSigned(120);
+    const scale = 0.82 + random() * 0.32;
+    const scatter = `perspective(900px) translate3d(${x}px, ${y}px, ${z}px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) rotateZ(${rotateZ}deg) scale(${scale})`;
+    const near = `perspective(900px) translate3d(${x * 0.38}px, ${y * 0.38}px, ${z * 0.38}px) rotateX(${rotateX * 0.3}deg) rotateY(${rotateY * 0.3}deg) rotateZ(${rotateZ * 0.3}deg) scale(${1 + (scale - 1) * 0.3})`;
+    const settleOffset = 0.02 + random() * 0.13;
+    const connectOffset = 0.315 + random() * 0.035;
+    const disassembleOffset = 0.69 + random() * 0.035;
+    const scatteredShadow = "0 4px 10px rgba(0, 0, 0, 0.28)";
+    const assembledGlow = "0 0 7px rgba(185, 229, 139, 0.22)";
+
+    return [
+      { offset: 0, transform: scatter, opacity: 0.92, textShadow: scatteredShadow },
+      { offset: settleOffset, transform: scatter, opacity: 0.92, textShadow: scatteredShadow, easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
+      { offset: 0.3125, transform: near, opacity: 1, textShadow: scatteredShadow, easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
+      { offset: connectOffset, transform: near, opacity: 1, textShadow: scatteredShadow, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+      { offset: 0.4375, transform: "none", opacity: 1, textShadow: assembledGlow, easing: "ease-out" },
+      { offset: 0.6875, transform: "none", opacity: 1, textShadow: assembledGlow },
+      { offset: disassembleOffset, transform: "none", opacity: 1, textShadow: assembledGlow, easing: "cubic-bezier(0.4, 0, 0.8, 0.2)" },
+      { offset: 1, transform: scatter, opacity: 0.92, textShadow: scatteredShadow }
+    ];
+  }
+
+  function startPortfolioAssembly() {
+    if (!portfolioAssemblyVisible || portfolioAssemblyMotionPreference.matches || portfolioAssemblyPieces.length === 0) return;
+    stopPortfolioAssembly();
+    portfolioAssembly.classList.add("is-assembling");
+    const bounds = portfolioAssembly.getBoundingClientRect();
+    portfolioAssemblyPieces.forEach((piece, index) => {
+      portfolioAssemblyAnimations.push(piece.animate(createPortfolioAssemblyFrames(index, bounds.width, bounds.height), {
+        duration: 8000,
+        iterations: Infinity,
+        fill: "both",
+        easing: "linear"
+      }));
+    });
+  }
+
+  function preparePortfolioAssembly() {
+    if (!portfolioAssembly || portfolioAssemblyMotionPreference.matches || typeof Element.prototype.animate !== "function") return;
+    if (!portfolioAssemblyPrepared) {
+      portfolioAssemblyPieces = splitPortfolioAssemblyLetters(portfolioAssembly);
+      portfolioAssemblyPrepared = true;
+    }
+    if (!portfolioAssemblyObserver && "IntersectionObserver" in window) {
+      portfolioAssemblyObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          portfolioAssemblyVisible = entry.isIntersecting;
+          if (portfolioAssemblyVisible) startPortfolioAssembly();
+          else stopPortfolioAssembly();
+        });
+      }, { threshold: 0.12 });
+      portfolioAssemblyObserver.observe(portfolioAssembly);
+    } else if (!("IntersectionObserver" in window)) {
+      portfolioAssemblyVisible = true;
+    }
+    if (portfolioAssemblyVisible) startPortfolioAssembly();
+  }
+
+  function activatePortfolioAssembly() {
+    if (!portfolioAssembly || portfolioAssemblyMotionPreference.matches) return;
+    const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+    fontsReady.then(preparePortfolioAssembly);
+  }
+
+  if (portfolioAssembly) {
+    activatePortfolioAssembly();
+    const handlePortfolioAssemblyMotionChange = (event) => {
+      if (event.matches) stopPortfolioAssembly();
+      else activatePortfolioAssembly();
+    };
+    if (typeof portfolioAssemblyMotionPreference.addEventListener === "function") {
+      portfolioAssemblyMotionPreference.addEventListener("change", handlePortfolioAssemblyMotionChange);
+    } else if (typeof portfolioAssemblyMotionPreference.addListener === "function") {
+      portfolioAssemblyMotionPreference.addListener(handlePortfolioAssemblyMotionChange);
+    }
+    window.addEventListener("resize", () => {
+      if (!portfolioAssemblyVisible || portfolioAssemblyMotionPreference.matches) return;
+      window.clearTimeout(portfolioAssemblyResizeTimer);
+      portfolioAssemblyResizeTimer = window.setTimeout(startPortfolioAssembly, 160);
+    });
+  }
+
   const revealItems = Array.from(document.querySelectorAll(".reveal"));
   if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     document.documentElement.classList.add("reveal-ready");
