@@ -271,6 +271,55 @@ h1, h2, h3, h4, p, figure { margin-top: 0; }
 .system-preview-steps li span { display: block; margin-bottom: 0.35rem; color: var(--sage); font-size: 0.58rem; font-weight: 600; }
 .system-preview-note { margin: 0.75rem 0 0; color: var(--faint); font-size: 0.56rem; letter-spacing: 0.07em; }
 
+@keyframes cinematic-build {
+  0% { opacity: 0; transform: translateY(12px) scale(0.98); filter: blur(4px); }
+  68% { opacity: 1; transform: translateY(-2px) scale(1.01); filter: blur(0); box-shadow: 0 0 24px rgba(185, 229, 139, 0.16); }
+  100% { opacity: 1; transform: translateY(0) scale(1); filter: none; box-shadow: none; }
+}
+@keyframes cinematic-arrow-draw {
+  from { opacity: 0; clip-path: inset(0 100% 0 0); }
+  to { opacity: 1; clip-path: inset(0); }
+}
+@keyframes cinematic-arrow-pop {
+  0% { opacity: 0; transform: translateX(-6px) scale(0.8); }
+  70% { opacity: 1; transform: translateX(2px) scale(1.15); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
+}
+.cinematic-ready .system-preview-panel[data-cinematic-flow] > .system-preview-kicker,
+.cinematic-ready .system-preview-panel[data-cinematic-flow] > h4,
+.cinematic-ready .system-preview-panel[data-cinematic-flow] > p:not(.system-preview-kicker):not(.system-preview-note),
+.cinematic-ready .system-preview-panel[data-cinematic-flow] > .system-preview-note,
+.cinematic-ready .system-preview-panel[data-cinematic-flow] .system-preview-steps li,
+.cinematic-ready .visual-jarvis[data-cinematic-flow] .system-stage,
+.cinematic-ready .visual-jarvis[data-cinematic-flow] .system-note { opacity: 0; }
+.cinematic-ready .visual-jarvis[data-cinematic-flow] .system-stage,
+.cinematic-ready .system-preview-panel[data-cinematic-flow] .system-preview-steps li,
+.cinematic-ready .system-preview-panel[data-cinematic-flow] > .system-preview-kicker,
+.cinematic-ready .system-preview-panel[data-cinematic-flow] > h4,
+.cinematic-ready .system-preview-panel[data-cinematic-flow] > p:not(.system-preview-kicker):not(.system-preview-note),
+.cinematic-ready .system-preview-panel[data-cinematic-flow] > .system-preview-note,
+.cinematic-ready .visual-jarvis[data-cinematic-flow] .system-note { transform: translateY(12px) scale(0.98); filter: blur(4px); }
+.cinematic-ready .visual-jarvis[data-cinematic-flow] .diagram-arrow { opacity: 0; clip-path: inset(0 100% 0 0); }
+.cinematic-ready .system-preview-panel[data-cinematic-flow] .system-preview-steps li span { opacity: 0; transform: translateX(-6px) scale(0.8); }
+.system-preview-panel.is-playing > .system-preview-kicker { animation: cinematic-build 560ms cubic-bezier(0.2, 0.8, 0.2, 1) 80ms both; }
+.system-preview-panel.is-playing > h4 { animation: cinematic-build 620ms cubic-bezier(0.2, 0.8, 0.2, 1) 300ms both; }
+.system-preview-panel.is-playing > p:not(.system-preview-kicker):not(.system-preview-note) { animation: cinematic-build 620ms cubic-bezier(0.2, 0.8, 0.2, 1) 520ms both; }
+.system-preview-panel.is-playing .system-preview-steps li:nth-child(1) { animation: cinematic-build 560ms cubic-bezier(0.2, 0.8, 0.2, 1) 820ms both; }
+.system-preview-panel.is-playing .system-preview-steps li:nth-child(2) { animation: cinematic-build 560ms cubic-bezier(0.2, 0.8, 0.2, 1) 1320ms both; }
+.system-preview-panel.is-playing .system-preview-steps li:nth-child(3) { animation: cinematic-build 560ms cubic-bezier(0.2, 0.8, 0.2, 1) 1820ms both; }
+.system-preview-panel.is-playing .system-preview-steps li:nth-child(1) span { animation: cinematic-arrow-pop 400ms ease-out 900ms both; }
+.system-preview-panel.is-playing .system-preview-steps li:nth-child(2) span { animation: cinematic-arrow-pop 400ms ease-out 1400ms both; }
+.system-preview-panel.is-playing .system-preview-steps li:nth-child(3) span { animation: cinematic-arrow-pop 400ms ease-out 1900ms both; }
+.system-preview-panel.is-playing > .system-preview-note { animation: cinematic-build 560ms cubic-bezier(0.2, 0.8, 0.2, 1) 2320ms both; }
+.visual-jarvis.is-playing .system-diagram > .system-stage:nth-child(1) { animation: cinematic-build 620ms cubic-bezier(0.2, 0.8, 0.2, 1) 80ms both; }
+.visual-jarvis.is-playing .system-diagram > .diagram-arrow:nth-child(2) { animation: cinematic-arrow-draw 480ms ease-out 660ms both; }
+.visual-jarvis.is-playing .system-diagram > .system-stage:nth-child(3) { animation: cinematic-build 620ms cubic-bezier(0.2, 0.8, 0.2, 1) 1050ms both; }
+.visual-jarvis.is-playing .system-diagram > .diagram-arrow:nth-child(4) { animation: cinematic-arrow-draw 480ms ease-out 1630ms both; }
+.visual-jarvis.is-playing .system-diagram > .system-stage:nth-child(5) { animation: cinematic-build 620ms cubic-bezier(0.2, 0.8, 0.2, 1) 2020ms both; }
+.visual-jarvis.is-playing .system-diagram > .diagram-arrow:nth-child(6) { animation: cinematic-arrow-draw 480ms ease-out 2600ms both; }
+.visual-jarvis.is-playing .system-diagram > .system-stage:nth-child(7) { animation: cinematic-build 620ms cubic-bezier(0.2, 0.8, 0.2, 1) 2990ms both; }
+.visual-jarvis.is-playing > .system-note { animation: cinematic-build 620ms cubic-bezier(0.2, 0.8, 0.2, 1) 3650ms both; }
+
 .visual-workflow { background-color: #1a1e1e; background-image: radial-gradient(rgba(185, 229, 139, 0.15) 0.7px, transparent 0.7px); background-size: 18px 18px; }
 .workflow-preview { position: relative; display: flex; align-items: center; justify-content: center; gap: clamp(0.2rem, 1vw, 0.7rem); margin-top: 1.1rem; padding: 2.2rem 0.5rem; }
 .workflow-mini-node { position: relative; z-index: 1; width: 21%; min-height: 76px; display: grid; align-content: center; padding: 0.5rem; border: 1px solid var(--rule-strong); background: var(--ink-raised); color: var(--paper); font-size: clamp(0.7rem, 1vw, 0.82rem); font-weight: 600; text-align: center; }
@@ -567,6 +616,8 @@ body.dialog-open { overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .cinematic-ready [data-cinematic-flow] *,
+  .cinematic-ready [data-cinematic-flow] { opacity: 1 !important; transform: none !important; filter: none !important; clip-path: none !important; animation: none !important; }
   .reveal-ready .reveal { opacity: 1; transform: none; }
   .ambient-background { transform: none !important; }
 }
