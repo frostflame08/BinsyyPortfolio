@@ -66,6 +66,23 @@
     revealItems.forEach((item) => item.classList.add("is-visible"));
   }
 
+  const resumeDialog = document.querySelector("#resume-dialog");
+  const resumeCloseButton = resumeDialog.querySelector("[data-close-resume]");
+  document.querySelectorAll("[data-open-resume]").forEach((button) => {
+    button.addEventListener("click", () => {
+      resumeDialog.showModal();
+      document.body.classList.add("resume-dialog-open");
+      resumeCloseButton.focus();
+    });
+  });
+  resumeCloseButton.addEventListener("click", () => resumeDialog.close());
+  resumeDialog.addEventListener("click", (event) => {
+    if (event.target === resumeDialog) resumeDialog.close();
+  });
+  resumeDialog.addEventListener("close", () => {
+    document.body.classList.remove("resume-dialog-open");
+  });
+
   const dialog = document.querySelector("#workflow-dialog");
   const canvas = document.querySelector("#workflow-canvas");
   const diagram = document.querySelector("#workflow-diagram");

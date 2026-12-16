@@ -102,6 +102,7 @@ summary:focus-visible,
 .brand span { color: var(--sage); }
 .site-nav { display: flex; align-items: center; gap: clamp(1rem, 2.8vw, 2.2rem); margin-left: auto; }
 .site-nav a,
+.site-nav button,
 .nav-contact {
   color: var(--muted);
   font-size: 0.82rem;
@@ -110,7 +111,9 @@ summary:focus-visible,
   transition: color 180ms ease;
 }
 .site-nav a:hover,
+.site-nav button:hover,
 .nav-contact:hover { color: var(--sage); }
+.site-nav button { padding: 0; border: 0; background: transparent; cursor: pointer; }
 .nav-contact { padding: 0.45rem 0 0.45rem 1.25rem; border-left: 1px solid var(--rule-strong); color: var(--paper); }
 .nav-contact span { margin-left: 0.3rem; color: var(--sage); }
 
@@ -154,7 +157,7 @@ h1, h2, h3, h4, p, figure { margin-top: 0; }
 .button:hover { transform: translateY(-2px); }
 .button-primary { background: var(--sage); color: var(--ink); }
 .button-primary:hover { background: #d0f0ae; }
-.button-outline { border-color: var(--rule-strong); color: var(--paper); }
+.button-outline { border-color: var(--rule-strong); background: transparent; color: var(--paper); cursor: pointer; }
 .button-outline:hover { border-color: var(--sage); color: var(--sage); }
 .button-text { min-height: 40px; padding-inline: 0; color: var(--muted); }
 .button-text:hover { color: var(--sage); }
@@ -200,6 +203,18 @@ h1, h2, h3, h4, p, figure { margin-top: 0; }
 .resume-download { width: fit-content; }
 .resume-open-link { display: inline-flex; align-items: center; gap: 0.45rem; margin: 0 0 0 1rem; color: var(--muted); font-size: 0.8rem; font-weight: 600; text-decoration-color: var(--rule-strong); text-underline-offset: 4px; }
 .resume-open-link:hover { color: var(--sage); }
+.resume-dialog { width: min(1100px, calc(100vw - 2rem)); max-width: none; max-height: calc(100vh - 2rem); margin: auto; padding: 0; overflow: hidden; border: 1px solid var(--rule-strong); background: var(--ink); color: var(--paper); box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55); }
+.resume-dialog::backdrop { background: rgba(10, 12, 12, 0.82); backdrop-filter: blur(5px); }
+.resume-dialog-shell { max-height: calc(100vh - 2rem); overflow-y: auto; }
+.resume-dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 1rem; border-bottom: 1px solid var(--rule); background: var(--ink-raised); }
+.resume-dialog-header .eyebrow { margin: 0 0 0.15rem; color: var(--sage); font-size: 0.58rem; }
+.resume-dialog-header h2 { margin: 0; font-family: "Space Grotesk", sans-serif; font-size: 1.05rem; font-weight: 600; letter-spacing: 0.04em; }
+.resume-dialog-close { display: inline-flex; align-items: center; gap: 0.55rem; min-height: 38px; padding: 0.4rem 0.75rem; border: 1px solid var(--rule-strong); background: transparent; color: var(--paper); cursor: pointer; font-size: 0.78rem; }
+.resume-dialog-close:hover { border-color: var(--sage); color: var(--sage); }
+.resume-dialog-close span { font-size: 1.1rem; }
+.resume-dialog .resume-card { border: 0; }
+.resume-dialog .resume-pdf { height: min(68vh, 44rem); min-height: 22rem; }
+.resume-dialog-open { overflow: hidden; }
 .work-filters { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 2rem 0 1.75rem; }
 .filter-button { padding: 0.55rem 0.85rem; border: 1px solid var(--rule); background: transparent; color: var(--muted); cursor: pointer; font-size: 0.76rem; transition: border-color 160ms ease, color 160ms ease, background 160ms ease; }
 .filter-button:hover,
@@ -428,7 +443,8 @@ body.dialog-open { overflow: hidden; }
   .nav-contact { padding-left: 0.75rem; font-size: 0.75rem; }
   .site-nav { order: 2; width: 100%; gap: 1.4rem; overflow-x: auto; margin: 0; padding: 0.25rem 0 0.15rem; scrollbar-width: none; }
   .site-nav::-webkit-scrollbar { display: none; }
-  .site-nav a { flex: 0 0 auto; font-size: 0.76rem; }
+  .site-nav a,
+  .site-nav button { flex: 0 0 auto; font-size: 0.76rem; }
   .hero { min-height: auto; padding: 3.5rem 0 3rem; }
   .hero-grid { grid-template-columns: 1fr; gap: 2.6rem; }
   .hero h1 { font-size: clamp(3.1rem, 13vw, 5.4rem); }
@@ -455,6 +471,11 @@ body.dialog-open { overflow: hidden; }
   .resume-card-content { padding: 0.75rem 0.25rem 0.4rem; }
   .resume-card-content h3 { font-size: 1.9rem; }
   .resume-open-link { margin-left: 0.65rem; }
+  .resume-dialog { width: calc(100vw - 1rem); max-height: calc(100vh - 1rem); }
+  .resume-dialog-shell { max-height: calc(100vh - 1rem); }
+  .resume-dialog .resume-pdf { height: min(52vh, 34rem); min-height: 18rem; }
+  .resume-dialog .resume-card { gap: 1rem; padding: 0.8rem; }
+  .resume-dialog .resume-card-content { padding: 0.2rem; }
   .work-filters { gap: 0.35rem; margin: 1.8rem 0 1.2rem; }
   .filter-button { padding: 0.45rem 0.62rem; font-size: 0.7rem; }
   .project-card,

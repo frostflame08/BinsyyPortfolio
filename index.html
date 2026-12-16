@@ -22,6 +22,7 @@
         <a href="#about">About</a>
         <a href="#skills">Skills</a>
         <a href="#experience">Experience</a>
+        <button class="resume-nav-button" type="button" data-open-resume aria-haspopup="dialog" aria-controls="resume-dialog">My Resume</button>
         <a href="#contact">Contact</a>
       </nav>
       <a class="nav-contact" href="mailto:estrellarhobin16@gmail.com">Let’s talk <span aria-hidden="true">↗</span></a>
@@ -38,7 +39,8 @@
           <p class="hero-intro">IT professional focused on systems development, automation, technical support, and data management.</p>
           <p class="hero-note">My work spans system development, desktop automation, computer and CCTV support, and property research.</p>
           <div class="button-row">
-            <a class="button button-primary" href="#work">MY WORK <span aria-hidden="true">↓</span></a>
+            <a class="button button-primary" href="#work">Explore my work <span aria-hidden="true">↓</span></a>
+            <button class="button button-outline" type="button" data-open-resume aria-haspopup="dialog" aria-controls="resume-dialog">MY RESUME <span aria-hidden="true">↗</span></button>
             <a class="button button-text" href="#contact">Contact</a>
           </div>
           <div class="hero-foot">
@@ -59,34 +61,6 @@
     <section class="section work-section" id="work" aria-labelledby="work-title">
       <div class="container">
         <div class="section-topline"><span>SELECTED WORK</span><span>DESKTOP TOOLS &amp; PROFESSIONAL CONTRIBUTIONS</span></div>
-        <article class="resume-card reveal">
-          <div class="resume-card-preview">
-            <iframe
-              class="resume-pdf"
-              src="rhobin-estrella-cv.pdf#view=FitH"
-              title="Preview of Rhobin Estrella’s professional CV"
-              loading="lazy"
-            ></iframe>
-          </div>
-          <div class="resume-card-content">
-            <p class="project-meta"><span>PROFESSIONAL CV · A4</span></p>
-            <h3>Rhobin Estrella</h3>
-            <p class="resume-card-role">IT Professional · AI Automation · Systems &amp; Web Development</p>
-            <p class="resume-card-description">View my experience, technical skills, selected projects, and education.</p>
-            <ul class="resume-card-highlights">
-              <li>IT support and troubleshooting</li>
-              <li>AI and desktop automation</li>
-              <li>Systems and web development</li>
-              <li>Real estate data and operations</li>
-            </ul>
-            <a class="button button-primary resume-download" href="rhobin-estrella-cv.pdf" download="Rhobin-Estrella-Resume.pdf">
-              Download my CV <span aria-hidden="true">↓</span>
-            </a>
-            <a class="resume-open-link" href="rhobin-estrella-cv.pdf" target="_blank" rel="noopener noreferrer">
-              Open full PDF <span aria-hidden="true">↗</span>
-            </a>
-          </div>
-        </article>
         <div class="section-intro reveal">
           <h2 id="work-title">Selected work.</h2>
           <p>Personal tools and documented professional work. Client, document, and attendance records stay private.</p>
@@ -440,6 +414,43 @@
   <footer class="site-footer">
     <div class="container footer-row"><a class="brand" href="#home">binsyy<span>.</span></a><span>© 2026 Rhobin Estrella</span><a href="#home">Back to top ↑</a></div>
   </footer>
+
+  <dialog class="resume-dialog" id="resume-dialog" aria-labelledby="resume-dialog-title">
+    <div class="resume-dialog-shell">
+      <header class="resume-dialog-header">
+        <div><p class="eyebrow">PROFESSIONAL PROFILE · PDF</p><h2 id="resume-dialog-title">MY RESUME</h2></div>
+        <button class="resume-dialog-close" type="button" data-close-resume aria-label="Close resume">Close <span aria-hidden="true">×</span></button>
+      </header>
+      <article class="resume-card">
+        <div class="resume-card-preview">
+          <iframe
+            class="resume-pdf"
+            src="rhobin-estrella-cv.pdf#view=FitH"
+            title="Preview of Rhobin Estrella’s professional resume"
+            loading="lazy"
+          ></iframe>
+        </div>
+        <div class="resume-card-content">
+          <p class="project-meta"><span>PROFESSIONAL CV · A4</span></p>
+          <h3>Rhobin Estrella</h3>
+          <p class="resume-card-role">IT Professional · AI Automation · Systems &amp; Web Development</p>
+          <p class="resume-card-description">A one-page overview of my professional experience, technical skills, selected projects, and education.</p>
+          <ul class="resume-card-highlights">
+            <li>IT support and troubleshooting</li>
+            <li>AI and desktop automation</li>
+            <li>Systems and web development</li>
+            <li>Real estate data and operations</li>
+          </ul>
+          <a class="button button-primary resume-download" href="rhobin-estrella-cv.pdf" download="Rhobin-Estrella-Resume.pdf">
+            Download my CV <span aria-hidden="true">↓</span>
+          </a>
+          <a class="resume-open-link" href="rhobin-estrella-cv.pdf" target="_blank" rel="noopener noreferrer">
+            Open full PDF <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </article>
+    </div>
+  </dialog>
 
   <div class="workflow-dialog" id="workflow-dialog" role="dialog" aria-modal="true" aria-labelledby="workflow-title" aria-describedby="workflow-description" hidden>
     <div class="workflow-toolbar">
