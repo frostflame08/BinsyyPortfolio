@@ -103,6 +103,7 @@
   let portfolioAssemblyVisible = false;
   let portfolioAssemblyPrepared = false;
   let portfolioAssemblyResizeTimer;
+  let portfolioAssemblyGlowTimer;
 
   function splitPortfolioAssemblyLetters(root) {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -121,6 +122,7 @@
 
         const letter = document.createElement("span");
         letter.className = "portfolio-assembly-letter";
+        letter.setAttribute("aria-hidden", "true");
         letter.textContent = character;
         fragment.append(letter);
       });
@@ -133,6 +135,9 @@
   function stopPortfolioAssembly() {
     portfolioAssemblyAnimations.forEach((animation) => animation.cancel());
     portfolioAssemblyAnimations = [];
+    window.clearTimeout(portfolioAssemblyGlowTimer);
+    portfolioAssemblyGlowTimer = undefined;
+    portfolioAssembly.classList.remove("is-assembled-glow");
     portfolioAssembly.classList.remove("is-assembling");
   }
 
@@ -143,31 +148,49 @@
       return seed / 4294967296;
     };
     const randomSigned = (limit) => (random() * 2 - 1) * limit;
-    const x = randomSigned(Math.min(115, Math.max(40, width * 0.2)));
-    const y = randomSigned(Math.min(75, Math.max(34, height * 0.22)));
-    const z = randomSigned(85);
-    const rotateX = randomSigned(75);
-    const rotateY = randomSigned(75);
-    const rotateZ = randomSigned(120);
-    const scale = 0.82 + random() * 0.32;
+    const x = randomSigned(Math.min(75, Math.max(28, width * 0.13)));
+    const y = randomSigned(Math.min(50, Math.max(24, height * 0.16)));
+    const z = randomSigned(45);
+    const rotateX = randomSigned(38);
+    const rotateY = randomSigned(38);
+    const rotateZ = randomSigned(70);
+    const scale = 0.92 + random() * 0.16;
     const scatter = `perspective(900px) translate3d(${x}px, ${y}px, ${z}px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) rotateZ(${rotateZ}deg) scale(${scale})`;
-    const near = `perspective(900px) translate3d(${x * 0.38}px, ${y * 0.38}px, ${z * 0.38}px) rotateX(${rotateX * 0.3}deg) rotateY(${rotateY * 0.3}deg) rotateZ(${rotateZ * 0.3}deg) scale(${1 + (scale - 1) * 0.3})`;
-    const settleOffset = 0.02 + random() * 0.13;
+    const near = `perspective(900px) translate3d(${x * 0.4}px, ${y * 0.4}px, ${z * 0.4}px) rotateX(${rotateX * 0.3}deg) rotateY(${rotateY * 0.3}deg) rotateZ(${rotateZ * 0.3}deg) scale(${1 + (scale - 1) * 0.3})`;
+    const settleOffset = 0.04 + random() * 0.09;
     const connectOffset = 0.315 + random() * 0.035;
     const disassembleOffset = 0.69 + random() * 0.035;
-    const scatteredShadow = "0 4px 10px rgba(0, 0, 0, 0.28)";
-    const assembledGlow = "0 0 7px rgba(185, 229, 139, 0.22)";
 
     return [
-      { offset: 0, transform: scatter, opacity: 0.92, textShadow: scatteredShadow },
-      { offset: settleOffset, transform: scatter, opacity: 0.92, textShadow: scatteredShadow, easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
-      { offset: 0.3125, transform: near, opacity: 1, textShadow: scatteredShadow, easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
-      { offset: connectOffset, transform: near, opacity: 1, textShadow: scatteredShadow, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
-      { offset: 0.4375, transform: "none", opacity: 1, textShadow: assembledGlow, easing: "ease-out" },
-      { offset: 0.6875, transform: "none", opacity: 1, textShadow: assembledGlow },
-      { offset: disassembleOffset, transform: "none", opacity: 1, textShadow: assembledGlow, easing: "cubic-bezier(0.4, 0, 0.8, 0.2)" },
-      { offset: 1, transform: scatter, opacity: 0.92, textShadow: scatteredShadow }
+      { offset: 0, transform: scatter },
+      { offset: settleOffset, transform: scatter },
+      { offset: 0.3125, transform: near, easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
+      { offset: connectOffset, transform: near },
+      { offset: 0.4375, transform: "none", easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+      { offset: disassembleOffset, transform: "none" },
+      { offset: 1, transform: scatter, easing: "cubic-bezier(0.4, 0, 0.8, 0.2)" }
     ];
+  }
+
+  function schedulePortfolioAssemblyGlow(cycleStartTime) {
+    const elapsed = (performance.now() - cycleStartTime) % 8000;
+    if (elapsed < 3500) {
+      portfolioAssemblyGlowTimer = window.setTimeout(() => {
+        portfolioAssembly.classList.add("is-assembled-glow");
+        schedulePortfolioAssemblyGlow(cycleStartTime);
+      }, 3500 - elapsed);
+    } else if (elapsed < 5500) {
+      portfolioAssembly.classList.add("is-assembled-glow");
+      portfolioAssemblyGlowTimer = window.setTimeout(() => {
+        portfolioAssembly.classList.remove("is-assembled-glow");
+        schedulePortfolioAssemblyGlow(cycleStartTime);
+      }, 5500 - elapsed);
+    } else {
+      portfolioAssembly.classList.remove("is-assembled-glow");
+      portfolioAssemblyGlowTimer = window.setTimeout(() => {
+        schedulePortfolioAssemblyGlow(cycleStartTime);
+      }, 8000 - elapsed);
+    }
   }
 
   function startPortfolioAssembly() {
@@ -175,6 +198,7 @@
     stopPortfolioAssembly();
     portfolioAssembly.classList.add("is-assembling");
     const bounds = portfolioAssembly.getBoundingClientRect();
+    const cycleStartTime = performance.now();
     portfolioAssemblyPieces.forEach((piece, index) => {
       portfolioAssemblyAnimations.push(piece.animate(createPortfolioAssemblyFrames(index, bounds.width, bounds.height), {
         duration: 8000,
@@ -183,6 +207,7 @@
         easing: "linear"
       }));
     });
+    schedulePortfolioAssemblyGlow(cycleStartTime);
   }
 
   function preparePortfolioAssembly() {
